@@ -1219,7 +1219,10 @@
                 
                 currentAutocompleteRequest = new AbortController();
                 
-                const response = await fetch(`${API_BASE_URL}/players?search=${encodeURIComponent(query)}`, {
+                // ⚡ NEUE LOGIK: Bei mehreren Wörtern, suche nach dem LETZTEN (Nachname)
+                const searchTerm = query.includes(' ') ? query.split(' ').pop() : query;
+                
+                const response = await fetch(`${API_BASE_URL}/players?search=${encodeURIComponent(searchTerm)}`, {
                     method: 'GET',
                     headers: {
                         'x-rapidapi-key': API_KEY,
@@ -1239,7 +1242,7 @@
                 if (data.response && data.response.length > 0) {
                     showAutocompleteSuggestions(data.response.slice(0, 8));
                 } else {
-                    showAutocompleteMessage('Keine Spieler gefunden. Du kannst den Namen trotzdem manuell eingeben.');
+                    showAutocompleteMessage(`💡 Keine Spieler für "${searchTerm}" gefunden. Versuche einen anderen Namen.`);
                 }
                 
             } catch (error) {
