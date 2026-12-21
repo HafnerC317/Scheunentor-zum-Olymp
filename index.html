@@ -1161,62 +1161,61 @@
             }
         });
 
-        async function searchTransfermarkt(query) {
-            try {
-                if (currentAutocompleteRequest) {
-                    currentAutocompleteRequest.abort();
-                }
-                
-                currentAutocompleteRequest = new AbortController();
-                
-                // 🔥 KORRIGIERT: Laut API-Doku ist das Endpoint /players/search/{player_name}
-                const searchUrl = `https://transfermarkt-api.fly.dev/players/search/${encodeURIComponent(query)}`;
-                
-                console.log('🔍 Transfermarkt-Suche:', query);
-                console.log('📡 URL:', searchUrl);
-                
-                const response = await fetch(searchUrl, {
-                    signal: currentAutocompleteRequest.signal,
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                });
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                
-                const data = await response.json();
-                console.log('✅ Transfermarkt Response:', data);
-                console.log('📋 Response Type:', typeof data, Array.isArray(data));
-                
-                // 🔥 FIX: Das Response-Format prüfen (kann Array ODER Object mit "results" sein)
-                let playerList = [];
-                
-                if (Array.isArray(data)) {
-                    playerList = data;
-                } else if (data && data.results && Array.isArray(data.results)) {
-                    playerList = data.results;
-                } else if (data && data.players && Array.isArray(data.players)) {
-                    playerList = data.players;
-                }
-                
-                console.log('📋 Gefundene Spieler:', playerList.length);
-                
-                if (playerList.length > 0) {
-                    showTransfermarktSuggestions(playerList);
-                } else {
-                    showAutocompleteMessage(`💡 Keine Transfermarkt-Einträge für "${query}" gefunden.`);
-                }
-                
-            } catch (error) {
-                if (error.name === 'AbortError') {
-                    return;
-                }
-                console.error('❌ Transfermarkt Error:', error);
-                showAutocompleteMessage(`⚠️ Fehler bei der Transfermarkt-Suche: ${error.message}`);
-            }
+       async function searchTransfermarkt(query) {
+    try {
+        if (currentAutocompleteRequest) {
+            currentAutocompleteRequest.abort();
         }
+        
+        currentAutocompleteRequest = new AbortController();
+        
+        // 🔥 MIT CORS-PROXY (umgeht CORS-Blockierung)
+        const apiUrl = `https://transfermarkt-api.fly.dev/players/search/${encodeURIComponent(query)}`;
+        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`;
+        
+        console.log('🔍 Transfermarkt-Suche:', query);
+        console.log('📡 Proxy-URL:', proxyUrl);
+        
+        const response = await fetch(proxyUrl, {
+            signal: currentAutocompleteRequest.signal
+        });
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const data = await response.json();
+        console.log('✅ Transfermarkt Response:', data);
+        console.log('📋 Response Type:', typeof data, Array.isArray(data));
+        
+        // 🔥 FIX: Das Response-Format prüfen
+        let playerList = [];
+        
+        if (Array.isArray(data)) {
+            playerList = data;
+        } else if (data && data.results && Array.isArray(data.results)) {
+            playerList = data.results;
+        } else if (data && data.players && Array.isArray(data.players)) {
+            playerList = data.players;
+        }
+        
+        console.log('📋 Gefundene Spieler:', playerList.length);
+        
+        if (playerList.length > 0) {
+            showTransfermarktSuggestions(playerList);
+        } else {
+            showAutocompleteMessage(`💡 Keine Transfermarkt-Einträge für "${query}" gefunden.`);
+        }
+        
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            return;
+        }
+        console.error('❌ Transfermarkt Error:', error);
+        showAutocompleteMessage(`⚠️ Fehler bei der Transfermarkt-Suche: ${error.message}`);
+    }
+}
+
 
         function showTransfermarktSuggestions(players) {
             const dropdown = document.getElementById('autocompleteDropdown');
