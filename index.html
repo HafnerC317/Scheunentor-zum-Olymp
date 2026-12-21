@@ -968,7 +968,7 @@
                 <input type="hidden" id="playerWikiImage">
                 
                 <div class="form-group">
-                    <label for="playerName">Spielername * (Wikipedia-Suche)</label>
+                    <label for="playerName">Spielername * (Transfermarkt-Suche)</label>
                     <input type="text" id="playerName" required placeholder="z.B. Lionel Messi" autocomplete="off">
                     <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
                 </div>
@@ -1134,7 +1134,7 @@
     </div>
 
     <script>
-        // ========== WIKIPEDIA AUTOCOMPLETE ==========
+        // ========== TRANSFERMARKT AUTOCOMPLETE ==========
         let autocompleteTimeout;
         let currentAutocompleteRequest = null;
 
@@ -1151,7 +1151,7 @@
             showAutocompleteLoading();
             
             autocompleteTimeout = setTimeout(() => {
-                searchWikipedia(query);
+                searchTransfermarkt(query);
             }, 500);
         });
 
@@ -1161,141 +1161,209 @@
             }
         });
 
-async function searchWikipedia(query) {
-    try {
-        if (currentAutocompleteRequest) {
-            currentAutocompleteRequest.abort();
-        }
-        
-        currentAutocompleteRequest = new AbortController();
-        
-        // 🔥 ZUERST: Suche nach "Spielername Fußballspieler"
-        let searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballspieler')}&limit=8&namespace=0&format=json&origin=*`;
-        
-        console.log('🔍 Wikipedia-Suche (1. Versuch):', query + ' Fußballspieler');
-        
-        let response = await fetch(searchUrl, {
-            signal: currentAutocompleteRequest.signal
-        });
-        
-        if (!response.ok) {
-            throw new Error('Wikipedia-Suche fehlgeschlagen');
-        }
-        
-        let data = await response.json();
-        console.log('✅ Wikipedia Response (1. Versuch):', data);
-        
-        // 🔥 WENN KEINE ERGEBNISSE: Versuche nochmal OHNE "Fußballspieler"
-        if (!data || !data[1] || data[1].length === 0) {
-            console.log('⚠️ Keine Ergebnisse mit "Fußballspieler", versuche ohne...');
-            
-            searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=8&namespace=0&format=json&origin=*`;
-            
-            console.log('🔍 Wikipedia-Suche (2. Versuch):', query);
-            
-            response = await fetch(searchUrl, {
-                signal: currentAutocompleteRequest.signal
-            });
-            
-            if (!response.ok) {
-                throw new Error('Wikipedia-Suche fehlgeschlagen');
+        async function searchTransfermarkt(query) {
+            try {
+                if (currentAutocompleteRequest) {
+                    currentAutocompleteRequest.abort();
+                }
+                
+                currentAutocompleteRequest = new AbortController();
+                
+                // 🔥 TRANSFERMARKT-API
+                const searchUrl = `https://transfermarkt-api.fly.dev/players/search/${encodeURIComponent(query)}`;
+                
+                console.log('🔍 Transfermarkt-Suche:', query);
+                
+                const response = await fetch(searchUrl, {
+                    signal: currentAutocompleteRequest.signal
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Transfermarkt-Suche fehlgeschlagen');
+                }
+                
+                const data = await response.json();
+                console.log('✅ Transfermarkt Response:', data);
+                
+                if (data && data.results && data.results.length > 0) {
+                    showTransfermarktSuggestions(data.results);
+                } else {
+                    showAutocompleteMessage(`💡 Keine Transfermarkt-Einträge für "${query}" gefunden.`);
+                }
+                
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
+                console.error('❌ Transfermarkt Error:', error);
+                showAutocompleteMessage('⚠️ Fehler bei der Transfermarkt-Suche.');
             }
-            
-            data = await response.json();
-            console.log('✅ Wikipedia Response (2. Versuch):', data);
         }
-        
-        if (data && data[1] && data[1].length > 0) {
-            showWikipediaSuggestions(data);
-        } else {
-            showAutocompleteMessage(`💡 Keine Wikipedia-Einträge für "${query}" gefunden.`);
-        }
-        
-    } catch (error) {
-        if (error.name === 'AbortError') {
-            return;
-        }
-        console.error('❌ Wikipedia Error:', error);
-        showAutocompleteMessage('⚠️ Fehler bei der Wikipedia-Suche.');
-    }
-}
 
-
-        async function showWikipediaSuggestions(data) {
+        function showTransfermarktSuggestions(players) {
             const dropdown = document.getElementById('autocompleteDropdown');
             dropdown.innerHTML = '';
             
-            const titles = data[1]; // Namen
-            const descriptions = data[2]; // Beschreibungen
-            const urls = data[3]; // URLs
-            
-            for (let i = 0; i < titles.length; i++) {
-                const title = titles[i];
-                const description = descriptions[i] || '';
-                const url = urls[i];
-                
-                // Hole Bild von Wikipedia
-                const imageUrl = await getWikipediaImage(title);
-                
+            players.slice(0, 8).forEach(player => {
                 const div = document.createElement('div');
                 div.className = 'autocomplete-item';
                 
+                // Spielerbild von Transfermarkt
+                const imageUrl = player.imageUrl || 'https://via.placeholder.com/60?text=TM';
+                
+                // Position und Verein
+                const position = player.position || 'Unbekannt';
+                const club = player.club?.name || 'Vereinslos';
+                const marketValue = player.marketValue || 'N/A';
+                
                 div.innerHTML = `
-                    <img src="${imageUrl}" alt="${title}" onerror="this.src='https://via.placeholder.com/60?text=Wikipedia'">
+                    <img src="${imageUrl}" alt="${player.name}" onerror="this.src='https://via.placeholder.com/60?text=TM'">
                     <div class="autocomplete-item-info">
-                        <div class="autocomplete-item-name">${title}</div>
-                        <div class="autocomplete-item-description">${description}</div>
+                        <div class="autocomplete-item-name">${player.name}</div>
+                        <div class="autocomplete-item-description">
+                            ${position} • ${club} • Marktwert: ${marketValue}
+                        </div>
                     </div>
                 `;
                 
-                div.addEventListener('click', () => {
-                    selectPlayerFromWikipedia(title, url, imageUrl);
+                div.addEventListener('click', async () => {
+                    await selectPlayerFromTransfermarkt(player);
                 });
                 
                 dropdown.appendChild(div);
-            }
+            });
             
             dropdown.classList.add('active');
         }
 
-        async function getWikipediaImage(title) {
+        async function selectPlayerFromTransfermarkt(player) {
+            console.log('🔍 Lade Spieler-Details von Transfermarkt...', player);
+            
+            // Setze Spielername
+            document.getElementById('playerName').value = player.name;
+            
+            // Setze Transfermarkt-Link
+            const profileUrl = `https://www.transfermarkt.de${player.id}`;
+            document.getElementById('playerWikiLink').value = profileUrl;
+            
+            // Setze Spielerbild
+            if (player.imageUrl) {
+                document.getElementById('playerImage').value = player.imageUrl;
+                document.getElementById('playerWikiImage').value = player.imageUrl;
+            }
+            
+            // 🔥 HOLE DETAILLIERTE POSITIONS-DATEN
             try {
-                const imageUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=300&origin=*`;
+                const detailUrl = `https://transfermarkt-api.fly.dev/players/${player.id.replace('/', '')}`;
+                console.log('🔍 Lade Positions-Details:', detailUrl);
                 
-                const response = await fetch(imageUrl);
-                const data = await response.json();
+                const response = await fetch(detailUrl);
                 
-                const pages = data.query.pages;
-                const pageId = Object.keys(pages)[0];
-                
-                if (pages[pageId].thumbnail) {
-                    return pages[pageId].thumbnail.source;
+                if (response.ok) {
+                    const details = await response.json();
+                    console.log('✅ Positions-Details:', details);
+                    
+                    // 🎯 HAUPTPOSITION (meistgespielte Position)
+                    if (details.position) {
+                        const mainPosition = convertTransfermarktPosition(details.position);
+                        if (mainPosition) {
+                            document.getElementById('playerPosition').value = mainPosition;
+                            console.log('✅ Hauptposition gesetzt:', mainPosition);
+                        }
+                    }
+                    
+                    // 🎯 ALTERNATIVE POSITIONEN
+                    if (details.secondPositions && details.secondPositions.length > 0) {
+                        selectedAltPositions = details.secondPositions
+                            .map(pos => convertTransfermarktPosition(pos))
+                            .filter(pos => pos !== ''); // Entferne leere Positionen
+                        
+                        console.log('✅ Alternative Positionen:', selectedAltPositions);
+                        
+                        // Aktiviere die Buttons
+                        document.querySelectorAll('#altPositionButtons .position-filter').forEach(btn => {
+                            if (selectedAltPositions.includes(btn.dataset.pos)) {
+                                btn.classList.add('active');
+                            } else {
+                                btn.classList.remove('active');
+                            }
+                        });
+                        
+                        renderAltPositions();
+                    }
+                    
+                } else {
+                    console.warn('⚠️ Konnte Positions-Details nicht laden');
                 }
                 
-                return 'https://via.placeholder.com/60?text=Wikipedia';
-                
             } catch (error) {
-                console.error('Wikipedia-Bild konnte nicht geladen werden:', error);
-                return 'https://via.placeholder.com/60?text=Wikipedia';
-            }
-        }
-
-        function selectPlayerFromWikipedia(title, url, imageUrl) {
-            document.getElementById('playerName').value = title.replace(' (Fußballspieler)', '').replace(/\s*\(.*?\)\s*/g, '').trim();
-            document.getElementById('playerWikiLink').value = url;
-            
-            if (imageUrl && imageUrl !== 'https://via.placeholder.com/60?text=Wikipedia') {
-                document.getElementById('playerImage').value = imageUrl;
-                document.getElementById('playerWikiImage').value = imageUrl;
+                console.error('❌ Fehler beim Laden der Positions-Details:', error);
             }
             
             hideAutocomplete();
-            document.getElementById('playerPosition').focus();
+            document.getElementById('playerRating').focus();
+        }
+
+        // 🔄 KONVERTIERE TRANSFERMARKT-POSITIONEN ZU DEINEN POSITIONEN
+        function convertTransfermarktPosition(tmPosition) {
+            const positionMap = {
+                // Torwart
+                'Torwart': 'TW',
+                'Goalkeeper': 'TW',
+                
+                // Verteidiger
+                'Linksverteidiger': 'LV',
+                'Left-Back': 'LV',
+                'Rechtsverteidiger': 'RV',
+                'Right-Back': 'RV',
+                'Innenverteidiger': 'IV',
+                'Centre-Back': 'IV',
+                'Libero': 'IV',
+                
+                // Mittelfeld
+                'Defensives Mittelfeld': 'ZDM',
+                'Defensive Midfield': 'ZDM',
+                'Zentrales Mittelfeld': 'ZM',
+                'Central Midfield': 'ZM',
+                'Offensives Mittelfeld': 'ZOM',
+                'Attacking Midfield': 'ZOM',
+                'Linkes Mittelfeld': 'LM',
+                'Left Midfield': 'LM',
+                'Rechtes Mittelfeld': 'RM',
+                'Right Midfield': 'RM',
+                
+                // Angriff
+                'Linksaußen': 'LF',
+                'Left Winger': 'LF',
+                'Rechtsaußen': 'RF',
+                'Right Winger': 'RF',
+                'Mittelstürmer': 'ST',
+                'Centre-Forward': 'ST',
+                'Sturm': 'ST',
+                'Striker': 'ST',
+                'Hängende Spitze': 'ZOM',
+                'Second Striker': 'ZOM'
+            };
+            
+            // Suche nach exakter Übereinstimmung
+            if (positionMap[tmPosition]) {
+                return positionMap[tmPosition];
+            }
+            
+            // Fallback: Suche nach Teilübereinstimmung
+            for (const [key, value] of Object.entries(positionMap)) {
+                if (tmPosition.includes(key) || key.includes(tmPosition)) {
+                    return value;
+                }
+            }
+            
+            console.warn('⚠️ Unbekannte Position:', tmPosition);
+            return ''; // Leere Position, wenn keine Übereinstimmung
         }
 
         function showAutocompleteLoading() {
             const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche auf Wikipedia...</div>';
+            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche auf Transfermarkt...</div>';
             dropdown.classList.add('active');
         }
 
