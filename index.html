@@ -960,7 +960,7 @@
     <div class="container">
         <header>
             <img src="https://i.imgur.com/vCwczZs.png" alt="Logo" class="logo">
-            <h1>Scheunentor zum Olymp</h1>
+            <h1>⚽ Scheunentor zum Olymp</h1>
             <div class="api-status" id="apiStatus">📊 API: Lädt...</div>
         </header>
 
@@ -1219,25 +1219,31 @@
                 
                 currentAutocompleteRequest = new AbortController();
                 
-                // ⚡ NEUE LOGIK: Bei mehreren Wörtern, suche nach dem LETZTEN (Nachname)
+                // ⚡ Bei mehreren Wörtern, suche nach dem LETZTEN (Nachname)
                 const searchTerm = query.includes(' ') ? query.split(' ').pop() : query;
+                
+                console.log('🔍 Suche Spieler:', searchTerm);
                 
                 const response = await fetch(`${API_BASE_URL}/players?search=${encodeURIComponent(searchTerm)}`, {
                     method: 'GET',
                     headers: {
-                        'x-rapidapi-key': API_KEY,
-                        'x-rapidapi-host': 'v3.football.api-sports.io'
+                        'x-apisports-key': API_KEY
                     },
                     signal: currentAutocompleteRequest.signal
                 });
                 
                 incrementApiCounter();
                 
+                console.log('📡 Response Status:', response.status, response.statusText);
+                
                 if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    console.error('❌ API Error:', errorData);
                     throw new Error('API request failed');
                 }
                 
                 const data = await response.json();
+                console.log('✅ API Response:', data);
                 
                 if (data.response && data.response.length > 0) {
                     showAutocompleteSuggestions(data.response.slice(0, 8));
@@ -1249,7 +1255,7 @@
                 if (error.name === 'AbortError') {
                     return;
                 }
-                console.error('API Error:', error);
+                console.error('❌ API Error:', error);
                 showAutocompleteMessage('⚠️ Fehler bei der Suche. Bitte manuell eingeben.');
             }
         }
