@@ -1161,44 +1161,65 @@
             }
         });
 
-        async function searchWikipedia(query) {
-            try {
-                if (currentAutocompleteRequest) {
-                    currentAutocompleteRequest.abort();
-                }
-                
-                currentAutocompleteRequest = new AbortController();
-                
-                // Suche nach Fußballspielern auf Wikipedia
-                const searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballspieler')}&limit=8&namespace=0&format=json&origin=*`;
-                
-                console.log('🔍 Wikipedia-Suche:', query);
-                
-                const response = await fetch(searchUrl, {
-                    signal: currentAutocompleteRequest.signal
-                });
-                
-                if (!response.ok) {
-                    throw new Error('Wikipedia-Suche fehlgeschlagen');
-                }
-                
-                const data = await response.json();
-                console.log('✅ Wikipedia Response:', data);
-                
-                if (data && data[1] && data[1].length > 0) {
-                    showWikipediaSuggestions(data);
-                } else {
-                    showAutocompleteMessage(`💡 Keine Wikipedia-Einträge für "${query}" gefunden.`);
-                }
-                
-            } catch (error) {
-                if (error.name === 'AbortError') {
-                    return;
-                }
-                console.error('❌ Wikipedia Error:', error);
-                showAutocompleteMessage('⚠️ Fehler bei der Wikipedia-Suche.');
-            }
+async function searchWikipedia(query) {
+    try {
+        if (currentAutocompleteRequest) {
+            currentAutocompleteRequest.abort();
         }
+        
+        currentAutocompleteRequest = new AbortController();
+        
+        // 🔥 ZUERST: Suche nach "Spielername Fußballspieler"
+        let searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballspieler')}&limit=8&namespace=0&format=json&origin=*`;
+        
+        console.log('🔍 Wikipedia-Suche (1. Versuch):', query + ' Fußballspieler');
+        
+        let response = await fetch(searchUrl, {
+            signal: currentAutocompleteRequest.signal
+        });
+        
+        if (!response.ok) {
+            throw new Error('Wikipedia-Suche fehlgeschlagen');
+        }
+        
+        let data = await response.json();
+        console.log('✅ Wikipedia Response (1. Versuch):', data);
+        
+        // 🔥 WENN KEINE ERGEBNISSE: Versuche nochmal OHNE "Fußballspieler"
+        if (!data || !data[1] || data[1].length === 0) {
+            console.log('⚠️ Keine Ergebnisse mit "Fußballspieler", versuche ohne...');
+            
+            searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=8&namespace=0&format=json&origin=*`;
+            
+            console.log('🔍 Wikipedia-Suche (2. Versuch):', query);
+            
+            response = await fetch(searchUrl, {
+                signal: currentAutocompleteRequest.signal
+            });
+            
+            if (!response.ok) {
+                throw new Error('Wikipedia-Suche fehlgeschlagen');
+            }
+            
+            data = await response.json();
+            console.log('✅ Wikipedia Response (2. Versuch):', data);
+        }
+        
+        if (data && data[1] && data[1].length > 0) {
+            showWikipediaSuggestions(data);
+        } else {
+            showAutocompleteMessage(`💡 Keine Wikipedia-Einträge für "${query}" gefunden.`);
+        }
+        
+    } catch (error) {
+        if (error.name === 'AbortError') {
+            return;
+        }
+        console.error('❌ Wikipedia Error:', error);
+        showAutocompleteMessage('⚠️ Fehler bei der Wikipedia-Suche.');
+    }
+}
+
 
         async function showWikipediaSuggestions(data) {
             const dropdown = document.getElementById('autocompleteDropdown');
