@@ -55,16 +55,6 @@
             text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
         }
 
-        .api-status {
-            display: inline-block;
-            padding: 8px 15px;
-            background: rgba(0, 150, 255, 0.2);
-            border-radius: 20px;
-            font-size: 0.9em;
-            border: 1px solid rgba(0, 150, 255, 0.4);
-            margin-top: 10px;
-        }
-
         .tabs {
             display: flex;
             gap: 10px;
@@ -157,7 +147,7 @@
             background: rgba(20, 20, 30, 0.98);
             border: 2px solid #D4AF37;
             border-radius: 8px;
-            max-height: 350px;
+            max-height: 400px;
             overflow-y: auto;
             z-index: 1000;
             margin-top: 5px;
@@ -170,12 +160,12 @@
         }
 
         .autocomplete-item {
-            padding: 12px;
+            padding: 15px;
             cursor: pointer;
             border-bottom: 1px solid rgba(212, 175, 55, 0.2);
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 15px;
             transition: all 0.2s;
         }
 
@@ -188,9 +178,9 @@
         }
 
         .autocomplete-item img {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
             object-fit: cover;
             border: 2px solid #D4AF37;
             background: rgba(26, 20, 16, 0.8);
@@ -203,13 +193,14 @@
         .autocomplete-item-name {
             font-weight: bold;
             color: #D4AF37;
-            font-size: 1.1em;
+            font-size: 1.15em;
+            margin-bottom: 5px;
         }
 
-        .autocomplete-item-details {
-            font-size: 0.85em;
-            color: #999;
-            margin-top: 3px;
+        .autocomplete-item-description {
+            font-size: 0.9em;
+            color: #aaa;
+            line-height: 1.4;
         }
 
         .autocomplete-loading {
@@ -961,7 +952,6 @@
         <header>
             <img src="https://i.imgur.com/vCwczZs.png" alt="Logo" class="logo">
             <h1>⚽ Scheunentor zum Olymp</h1>
-            <div class="api-status" id="apiStatus">📊 API: Lädt...</div>
         </header>
 
         <div class="tabs">
@@ -975,9 +965,10 @@
             <form id="playerForm">
                 <input type="hidden" id="editPlayerId">
                 <input type="hidden" id="playerWikiLink">
+                <input type="hidden" id="playerWikiImage">
                 
                 <div class="form-group">
-                    <label for="playerName">Spielername *</label>
+                    <label for="playerName">Spielername * (Wikipedia-Suche)</label>
                     <input type="text" id="playerName" required placeholder="z.B. Lionel Messi" autocomplete="off">
                     <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
                 </div>
@@ -1143,43 +1134,7 @@
     </div>
 
     <script>
-        // ========== API-FOOTBALL CONFIGURATION ==========
-        const API_KEY = '4234575edeb7a2dbc7ef4229b271a989';
-        const API_BASE_URL = 'https://v3.football.api-sports.io';
-
-        // API REQUEST COUNTER
-        let apiRequestsToday = parseInt(localStorage.getItem('apiRequestsToday') || '0');
-        let lastRequestDate = localStorage.getItem('lastRequestDate') || new Date().toDateString();
-
-        // Reset counter if new day
-        if (lastRequestDate !== new Date().toDateString()) {
-            apiRequestsToday = 0;
-            lastRequestDate = new Date().toDateString();
-            localStorage.setItem('apiRequestsToday', '0');
-            localStorage.setItem('lastRequestDate', lastRequestDate);
-        }
-
-        function updateApiStatus() {
-            const remaining = 100 - apiRequestsToday;
-            const status = document.getElementById('apiStatus');
-            status.textContent = `📊 API: ${remaining}/100 Requests übrig`;
-            
-            if (remaining < 10) {
-                status.style.background = 'rgba(255, 0, 0, 0.3)';
-                status.style.borderColor = 'rgba(255, 0, 0, 0.5)';
-            } else if (remaining < 30) {
-                status.style.background = 'rgba(255, 165, 0, 0.3)';
-                status.style.borderColor = 'rgba(255, 165, 0, 0.5)';
-            }
-        }
-
-        function incrementApiCounter() {
-            apiRequestsToday++;
-            localStorage.setItem('apiRequestsToday', apiRequestsToday.toString());
-            updateApiStatus();
-        }
-
-        // ========== AUTOCOMPLETE FUNCTIONALITY ==========
+        // ========== WIKIPEDIA AUTOCOMPLETE ==========
         let autocompleteTimeout;
         let currentAutocompleteRequest = null;
 
@@ -1193,15 +1148,10 @@
                 return;
             }
             
-            if (apiRequestsToday >= 100) {
-                showAutocompleteMessage('⚠️ API-Limit erreicht (100/100). Bitte morgen nochmal versuchen oder manuell eingeben.');
-                return;
-            }
-            
             showAutocompleteLoading();
             
             autocompleteTimeout = setTimeout(() => {
-                searchPlayers(query);
+                searchWikipedia(query);
             }, 500);
         });
 
@@ -1211,7 +1161,7 @@
             }
         });
 
-        async function searchPlayers(query) {
+        async function searchWikipedia(query) {
             try {
                 if (currentAutocompleteRequest) {
                     currentAutocompleteRequest.abort();
@@ -1219,50 +1169,112 @@
                 
                 currentAutocompleteRequest = new AbortController();
                 
-                // ⚡ Bei mehreren Wörtern, suche nach dem LETZTEN (Nachname)
-                const searchTerm = query.includes(' ') ? query.split(' ').pop() : query;
+                // Suche nach Fußballspielern auf Wikipedia
+                const searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballspieler')}&limit=8&namespace=0&format=json&origin=*`;
                 
-                console.log('🔍 Suche Spieler:', searchTerm);
+                console.log('🔍 Wikipedia-Suche:', query);
                 
-                const response = await fetch(`${API_BASE_URL}/players?search=${encodeURIComponent(searchTerm)}`, {
-                    method: 'GET',
-                    headers: {
-                        'x-apisports-key': API_KEY
-                    },
+                const response = await fetch(searchUrl, {
                     signal: currentAutocompleteRequest.signal
                 });
                 
-                incrementApiCounter();
-                
-                console.log('📡 Response Status:', response.status, response.statusText);
-                
                 if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({}));
-                    console.error('❌ API Error:', errorData);
-                    throw new Error('API request failed');
+                    throw new Error('Wikipedia-Suche fehlgeschlagen');
                 }
                 
                 const data = await response.json();
-                console.log('✅ API Response:', data);
+                console.log('✅ Wikipedia Response:', data);
                 
-                if (data.response && data.response.length > 0) {
-                    showAutocompleteSuggestions(data.response.slice(0, 8));
+                if (data && data[1] && data[1].length > 0) {
+                    showWikipediaSuggestions(data);
                 } else {
-                    showAutocompleteMessage(`💡 Keine Spieler für "${searchTerm}" gefunden. Versuche einen anderen Namen.`);
+                    showAutocompleteMessage(`💡 Keine Wikipedia-Einträge für "${query}" gefunden.`);
                 }
                 
             } catch (error) {
                 if (error.name === 'AbortError') {
                     return;
                 }
-                console.error('❌ API Error:', error);
-                showAutocompleteMessage('⚠️ Fehler bei der Suche. Bitte manuell eingeben.');
+                console.error('❌ Wikipedia Error:', error);
+                showAutocompleteMessage('⚠️ Fehler bei der Wikipedia-Suche.');
             }
+        }
+
+        async function showWikipediaSuggestions(data) {
+            const dropdown = document.getElementById('autocompleteDropdown');
+            dropdown.innerHTML = '';
+            
+            const titles = data[1]; // Namen
+            const descriptions = data[2]; // Beschreibungen
+            const urls = data[3]; // URLs
+            
+            for (let i = 0; i < titles.length; i++) {
+                const title = titles[i];
+                const description = descriptions[i] || '';
+                const url = urls[i];
+                
+                // Hole Bild von Wikipedia
+                const imageUrl = await getWikipediaImage(title);
+                
+                const div = document.createElement('div');
+                div.className = 'autocomplete-item';
+                
+                div.innerHTML = `
+                    <img src="${imageUrl}" alt="${title}" onerror="this.src='https://via.placeholder.com/60?text=Wikipedia'">
+                    <div class="autocomplete-item-info">
+                        <div class="autocomplete-item-name">${title}</div>
+                        <div class="autocomplete-item-description">${description}</div>
+                    </div>
+                `;
+                
+                div.addEventListener('click', () => {
+                    selectPlayerFromWikipedia(title, url, imageUrl);
+                });
+                
+                dropdown.appendChild(div);
+            }
+            
+            dropdown.classList.add('active');
+        }
+
+        async function getWikipediaImage(title) {
+            try {
+                const imageUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&format=json&pithumbsize=300&origin=*`;
+                
+                const response = await fetch(imageUrl);
+                const data = await response.json();
+                
+                const pages = data.query.pages;
+                const pageId = Object.keys(pages)[0];
+                
+                if (pages[pageId].thumbnail) {
+                    return pages[pageId].thumbnail.source;
+                }
+                
+                return 'https://via.placeholder.com/60?text=Wikipedia';
+                
+            } catch (error) {
+                console.error('Wikipedia-Bild konnte nicht geladen werden:', error);
+                return 'https://via.placeholder.com/60?text=Wikipedia';
+            }
+        }
+
+        function selectPlayerFromWikipedia(title, url, imageUrl) {
+            document.getElementById('playerName').value = title.replace(' (Fußballspieler)', '').replace(/\s*\(.*?\)\s*/g, '').trim();
+            document.getElementById('playerWikiLink').value = url;
+            
+            if (imageUrl && imageUrl !== 'https://via.placeholder.com/60?text=Wikipedia') {
+                document.getElementById('playerImage').value = imageUrl;
+                document.getElementById('playerWikiImage').value = imageUrl;
+            }
+            
+            hideAutocomplete();
+            document.getElementById('playerPosition').focus();
         }
 
         function showAutocompleteLoading() {
             const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche Spieler...</div>';
+            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche auf Wikipedia...</div>';
             dropdown.classList.add('active');
         }
 
@@ -1270,69 +1282,6 @@
             const dropdown = document.getElementById('autocompleteDropdown');
             dropdown.innerHTML = `<div class="autocomplete-empty">${message}</div>`;
             dropdown.classList.add('active');
-        }
-
-        function showAutocompleteSuggestions(players) {
-            const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.innerHTML = '';
-            
-            players.forEach(item => {
-                const player = item.player;
-                const stats = item.statistics && item.statistics[0];
-                
-                const div = document.createElement('div');
-                div.className = 'autocomplete-item';
-                
-                const img = player.photo || 'https://via.placeholder.com/50?text=?';
-                const name = player.name || 'Unbekannt';
-                const team = stats?.team?.name || 'Kein Team';
-                const nationality = player.nationality || '';
-                const position = stats?.games?.position || '';
-                const age = player.age || '';
-                
-                div.innerHTML = `
-                    <img src="${img}" alt="${name}" onerror="this.src='https://via.placeholder.com/50?text=?'">
-                    <div class="autocomplete-item-info">
-                        <div class="autocomplete-item-name">${name}</div>
-                        <div class="autocomplete-item-details">${team} • ${nationality}${position ? ' • ' + position : ''}${age ? ' • ' + age + ' Jahre' : ''}</div>
-                    </div>
-                `;
-                
-                div.addEventListener('click', () => {
-                    selectPlayerFromApi(player, stats);
-                });
-                
-                dropdown.appendChild(div);
-            });
-            
-            dropdown.classList.add('active');
-        }
-
-        function selectPlayerFromApi(player, stats) {
-            document.getElementById('playerName').value = player.name;
-            
-            if (player.photo) {
-                document.getElementById('playerImage').value = player.photo;
-            }
-            
-            if (stats && stats.games && stats.games.position) {
-                const apiPosition = stats.games.position.toUpperCase();
-                const positionMap = {
-                    'GOALKEEPER': 'TW',
-                    'DEFENDER': 'IV',
-                    'MIDFIELDER': 'ZM',
-                    'ATTACKER': 'ST',
-                    'FORWARD': 'ST'
-                };
-                
-                const mappedPosition = positionMap[apiPosition];
-                if (mappedPosition) {
-                    document.getElementById('playerPosition').value = mappedPosition;
-                }
-            }
-            
-            hideAutocomplete();
-            document.getElementById('playerRating').focus();
         }
 
         function hideAutocomplete() {
@@ -1545,23 +1494,6 @@
             'forward': ['LF', 'ST', 'RF', 'MS', 'LS', 'RS']
         };
 
-        // ========== WIKIPEDIA SEARCH ==========
-        async function getWikipediaLink(playerName) {
-            try {
-                const searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(playerName)}&limit=1&namespace=0&format=json&origin=*`;
-                const response = await fetch(searchUrl);
-                const data = await response.json();
-                
-                if (data && data[3] && data[3][0]) {
-                    return data[3][0];
-                }
-                return '';
-            } catch (error) {
-                console.error('Wikipedia-Suche fehlgeschlagen:', error);
-                return '';
-            }
-        }
-
         // ========== HELPER: GET ALL USED PLAYER IDs ==========
         function getUsedPlayerIds() {
             const used = new Set();
@@ -1644,10 +1576,6 @@
             }
 
             let wikiLink = document.getElementById('playerWikiLink').value;
-            
-            if (!id || !wikiLink) {
-                wikiLink = await getWikipediaLink(name);
-            }
 
             const player = {
                 id: id || Date.now().toString(),
@@ -1656,7 +1584,7 @@
                 position,
                 altPositions: [...selectedAltPositions],
                 rating,
-                wikiLink
+                wikiLink: wikiLink || ''
             };
 
             if (id) {
@@ -1671,6 +1599,7 @@
             this.reset();
             document.getElementById('editPlayerId').value = '';
             document.getElementById('playerWikiLink').value = '';
+            document.getElementById('playerWikiImage').value = '';
             selectedAltPositions = [];
             renderAltPositions();
             
@@ -1742,10 +1671,14 @@
                     ? player.altPositions.join(', ') 
                     : 'Keine';
 
+                const wikiLinkHtml = player.wikiLink 
+                    ? `onclick="window.open('${player.wikiLink}', '_blank')"` 
+                    : '';
+
                 item.innerHTML = `
                     <img src="${player.image}" alt="${player.name}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80?text=No+Image'">
                     <div class="player-list-info">
-                        <div class="player-list-name" onclick="openWiki('${player.wikiLink}')">${player.name}</div>
+                        <div class="player-list-name" ${wikiLinkHtml}>${player.name}</div>
                         <div class="player-list-position">${player.position}</div>
                         <div class="player-list-altpos">Alt: ${altPosText}</div>
                         <div class="player-list-rating" style="color: ${tierColor}">${player.rating}</div>
@@ -1806,10 +1739,14 @@
                         ? player.altPositions.join(', ') 
                         : 'Keine';
 
+                    const wikiLinkHtml = player.wikiLink 
+                        ? `onclick="window.open('${player.wikiLink}', '_blank')"` 
+                        : '';
+
                     item.innerHTML = `
                         <img src="${player.image}" alt="${player.name}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80?text=No+Image'">
                         <div class="player-list-info">
-                            <div class="player-list-name" onclick="openWiki('${player.wikiLink}')">${player.name}</div>
+                            <div class="player-list-name" ${wikiLinkHtml}>${player.name}</div>
                             <div class="player-list-position">${player.position}</div>
                             <div class="player-list-altpos">Alt: ${altPosText}</div>
                             <div class="player-list-rating" style="color: ${tierColor}">${player.rating}</div>
@@ -1835,12 +1772,6 @@
             if (rating >= 80) return '#CD7F32';
             return '#003B7A';
         }
-
-        window.openWiki = function(url) {
-            if (url) {
-                window.open(url, '_blank');
-            }
-        };
 
         window.editPlayer = function(id) {
             const player = players.find(p => p.id === id);
@@ -2207,7 +2138,6 @@
         });
 
         // ========== INIT ==========
-        updateApiStatus();
         renderOlymp();
         renderFormation();
         renderBench();
