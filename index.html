@@ -965,7 +965,7 @@
             <form id="playerForm">
                 <input type="hidden" id="editPlayerId">
                 <input type="hidden" id="playerWikiLink">
-                <input type="hidden" id="playerWikiImage">
+                <input type="hidden" id="playerTransfermarktId">
                 
                 <div class="form-group">
                     <label for="playerName">Spielername * (Transfermarkt-Suche)</label>
@@ -1169,8 +1169,7 @@
                 
                 currentAutocompleteRequest = new AbortController();
                 
-                // 🔥 TRANSFERMARKT-API
-                const searchUrl = `https://transfermarkt-api.fly.dev/players/search/${encodeURIComponent(query)}`;
+                const searchUrl = `https://transfermarkt-api.fly.dev/players/search/${encodeURIComponent(query)}?page_number=1`;
                 
                 console.log('🔍 Transfermarkt-Suche:', query);
                 
@@ -1208,10 +1207,7 @@
                 const div = document.createElement('div');
                 div.className = 'autocomplete-item';
                 
-                // Spielerbild von Transfermarkt
                 const imageUrl = player.imageUrl || 'https://via.placeholder.com/60?text=TM';
-                
-                // Position und Verein
                 const position = player.position || 'Unbekannt';
                 const club = player.club?.name || 'Vereinslos';
                 const marketValue = player.marketValue || 'N/A';
@@ -1221,7 +1217,7 @@
                     <div class="autocomplete-item-info">
                         <div class="autocomplete-item-name">${player.name}</div>
                         <div class="autocomplete-item-description">
-                            ${position} • ${club} • Marktwert: ${marketValue}
+                            ${position} • ${club} • ${marketValue}
                         </div>
                     </div>
                 `;
@@ -1237,33 +1233,32 @@
         }
 
         async function selectPlayerFromTransfermarkt(player) {
-            console.log('🔍 Lade Spieler-Details von Transfermarkt...', player);
+            console.log('✅ Spieler ausgewählt:', player);
             
-            // Setze Spielername
             document.getElementById('playerName').value = player.name;
+            document.getElementById('playerTransfermarktId').value = player.id;
             
-            // Setze Transfermarkt-Link
             const profileUrl = `https://www.transfermarkt.de${player.id}`;
             document.getElementById('playerWikiLink').value = profileUrl;
             
-            // Setze Spielerbild
             if (player.imageUrl) {
                 document.getElementById('playerImage').value = player.imageUrl;
-                document.getElementById('playerWikiImage').value = player.imageUrl;
             }
             
             // 🔥 HOLE DETAILLIERTE POSITIONS-DATEN
             try {
-                const detailUrl = `https://transfermarkt-api.fly.dev/players/${player.id.replace('/', '')}`;
-                console.log('🔍 Lade Positions-Details:', detailUrl);
+                const cleanId = player.id.replace('/spieler/', '').replace('/', '');
+                const detailUrl = `https://transfermarkt-api.fly.dev/players/${cleanId}/profile`;
+                
+                console.log('🔍 Lade Details von:', detailUrl);
                 
                 const response = await fetch(detailUrl);
                 
                 if (response.ok) {
                     const details = await response.json();
-                    console.log('✅ Positions-Details:', details);
+                    console.log('✅ Details geladen:', details);
                     
-                    // 🎯 HAUPTPOSITION (meistgespielte Position)
+                    // 🎯 HAUPTPOSITION
                     if (details.position) {
                         const mainPosition = convertTransfermarktPosition(details.position);
                         if (mainPosition) {
@@ -1272,15 +1267,18 @@
                         }
                     }
                     
-                    // 🎯 ALTERNATIVE POSITIONEN
-                    if (details.secondPositions && details.secondPositions.length > 0) {
-                        selectedAltPositions = details.secondPositions
-                            .map(pos => convertTransfermarktPosition(pos))
-                            .filter(pos => pos !== ''); // Entferne leere Positionen
+                    // 🎯 ALTERNATIVE POSITIONEN (wenn vorhanden)
+                    selectedAltPositions = [];
+                    if (details.secondPositions && Array.isArray(details.secondPositions)) {
+                        details.secondPositions.forEach(pos => {
+                            const converted = convertTransfermarktPosition(pos);
+                            if (converted && converted !== document.getElementById('playerPosition').value) {
+                                selectedAltPositions.push(converted);
+                            }
+                        });
                         
                         console.log('✅ Alternative Positionen:', selectedAltPositions);
                         
-                        // Aktiviere die Buttons
                         document.querySelectorAll('#altPositionButtons .position-filter').forEach(btn => {
                             if (selectedAltPositions.includes(btn.dataset.pos)) {
                                 btn.classList.add('active');
@@ -1291,27 +1289,20 @@
                         
                         renderAltPositions();
                     }
-                    
-                } else {
-                    console.warn('⚠️ Konnte Positions-Details nicht laden');
                 }
                 
             } catch (error) {
-                console.error('❌ Fehler beim Laden der Positions-Details:', error);
+                console.error('❌ Fehler beim Laden der Details:', error);
             }
             
             hideAutocomplete();
             document.getElementById('playerRating').focus();
         }
 
-        // 🔄 KONVERTIERE TRANSFERMARKT-POSITIONEN ZU DEINEN POSITIONEN
         function convertTransfermarktPosition(tmPosition) {
             const positionMap = {
-                // Torwart
                 'Torwart': 'TW',
                 'Goalkeeper': 'TW',
-                
-                // Verteidiger
                 'Linksverteidiger': 'LV',
                 'Left-Back': 'LV',
                 'Rechtsverteidiger': 'RV',
@@ -1319,8 +1310,6 @@
                 'Innenverteidiger': 'IV',
                 'Centre-Back': 'IV',
                 'Libero': 'IV',
-                
-                // Mittelfeld
                 'Defensives Mittelfeld': 'ZDM',
                 'Defensive Midfield': 'ZDM',
                 'Zentrales Mittelfeld': 'ZM',
@@ -1331,8 +1320,6 @@
                 'Left Midfield': 'LM',
                 'Rechtes Mittelfeld': 'RM',
                 'Right Midfield': 'RM',
-                
-                // Angriff
                 'Linksaußen': 'LF',
                 'Left Winger': 'LF',
                 'Rechtsaußen': 'RF',
@@ -1345,12 +1332,10 @@
                 'Second Striker': 'ZOM'
             };
             
-            // Suche nach exakter Übereinstimmung
             if (positionMap[tmPosition]) {
                 return positionMap[tmPosition];
             }
             
-            // Fallback: Suche nach Teilübereinstimmung
             for (const [key, value] of Object.entries(positionMap)) {
                 if (tmPosition.includes(key) || key.includes(tmPosition)) {
                     return value;
@@ -1358,7 +1343,7 @@
             }
             
             console.warn('⚠️ Unbekannte Position:', tmPosition);
-            return ''; // Leere Position, wenn keine Übereinstimmung
+            return '';
         }
 
         function showAutocompleteLoading() {
@@ -1583,7 +1568,6 @@
             'forward': ['LF', 'ST', 'RF', 'MS', 'LS', 'RS']
         };
 
-        // ========== HELPER: GET ALL USED PLAYER IDs ==========
         function getUsedPlayerIds() {
             const used = new Set();
             
@@ -1598,7 +1582,6 @@
             return used;
         }
 
-        // ========== ALTERNATIVE POSITIONS BUTTON HANDLER ==========
         let selectedAltPositions = [];
 
         document.querySelectorAll('#altPositionButtons .position-filter').forEach(btn => {
@@ -1645,7 +1628,6 @@
             });
         }
 
-        // ========== PLAYER FORM ==========
         document.getElementById('playerForm').addEventListener('submit', async function(e) {
             e.preventDefault();
             
@@ -1688,7 +1670,7 @@
             this.reset();
             document.getElementById('editPlayerId').value = '';
             document.getElementById('playerWikiLink').value = '';
-            document.getElementById('playerWikiImage').value = '';
+            document.getElementById('playerTransfermarktId').value = '';
             selectedAltPositions = [];
             renderAltPositions();
             
@@ -1699,7 +1681,6 @@
             renderOlymp();
         });
 
-        // ========== TAB NAVIGATION ==========
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', function() {
                 document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -1710,7 +1691,6 @@
             });
         });
 
-        // ========== OLYMP TABS ==========
         document.querySelectorAll('.olymp-tab').forEach(tab => {
             tab.addEventListener('click', function() {
                 document.querySelectorAll('.olymp-tab').forEach(t => t.classList.remove('active'));
@@ -1726,7 +1706,6 @@
             });
         });
 
-        // ========== POSITION FILTERS ==========
         document.querySelectorAll('#olymp-position .position-filter').forEach(filter => {
             filter.addEventListener('click', function() {
                 document.querySelectorAll('#olymp-position .position-filter').forEach(f => f.classList.remove('active'));
@@ -1784,7 +1763,6 @@
             container.appendChild(list);
         }
 
-        // ========== RENDER OLYMP (RANKING) ==========
         function renderOlymp() {
             const container = document.getElementById('rankingDisplay');
             container.innerHTML = '';
@@ -1917,7 +1895,6 @@
             renderBench();
         };
 
-        // ========== FORMATION ==========
         document.getElementById('formationSelect').addEventListener('change', function() {
             currentSquad.formation = this.value;
             currentSquad.players = {};
@@ -2034,7 +2011,6 @@
             document.getElementById('playerModal').classList.remove('active');
         });
 
-        // ========== BENCH ==========
         document.getElementById('benchToggle').addEventListener('click', function() {
             document.getElementById('benchSlots').classList.toggle('active');
             this.textContent = document.getElementById('benchSlots').classList.contains('active') 
@@ -2127,7 +2103,6 @@
             renderBench();
         };
 
-        // ========== SQUAD MANAGEMENT ==========
         document.getElementById('saveSquadBtn').addEventListener('click', function() {
             const name = document.getElementById('squadName').value.trim();
             if (!name) {
@@ -2212,7 +2187,6 @@
             renderSavedSquads();
         };
 
-        // ========== RESET ALL ==========
         document.getElementById('resetAllBtn').addEventListener('click', function() {
             if (!confirm('⚠️ ACHTUNG! Alle Daten werden unwiderruflich gelöscht. Fortfahren?')) return;
             if (!confirm('🚨 LETZTE WARNUNG! Wirklich ALLES löschen?')) return;
@@ -2226,7 +2200,6 @@
             location.reload();
         });
 
-        // ========== INIT ==========
         renderOlymp();
         renderFormation();
         renderBench();
