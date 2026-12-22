@@ -666,8 +666,29 @@ let friendUser = '';
 let selectedPlayerData = null;
 let currentSquad = 'cilian';
 
-// 📌 POSITIONS-MAPPING (WIKIPEDIA → DEINE ABKÜRZUNGEN)
+// 📌 POSITIONS-MAPPING (DEUTSCHE WIKIPEDIA → DEINE ABKÜRZUNGEN)
 const positionMap = {
+    'Torwart': 'TW',
+    'Torhüter': 'TW',
+    'Abwehrspieler': 'IV',
+    'Verteidiger': 'IV',
+    'Innenverteidiger': 'IV',
+    'Linksverteidiger': 'LV',
+    'Rechtsverteidiger': 'RV',
+    'Libero': 'IV',
+    'Mittelfeldspieler': 'ZM',
+    'Defensives Mittelfeld': 'ZDM',
+    'Zentrales Mittelfeld': 'ZM',
+    'Offensives Mittelfeld': 'ZOM',
+    'Linkes Mittelfeld': 'LM',
+    'Rechtes Mittelfeld': 'RM',
+    'Flügelspieler': 'LF',
+    'Linksaußen': 'LF',
+    'Rechtsaußen': 'RF',
+    'Stürmer': 'ST',
+    'Mittelstürmer': 'MS',
+    'Hängende Spitze': 'ZOM',
+    // ENGLISCHE BEGRIFFE (FALLS VERWENDET)
     'Goalkeeper': 'TW',
     'Defender': 'IV',
     'Centre-back': 'IV',
@@ -844,7 +865,7 @@ function updateSharedPlayersBadge() {
         });
 }
 
-// 🔍 WIKIPEDIA-SUCHE (NUR FUSSBALLER)
+// 🔍 DEUTSCHE WIKIPEDIA-SUCHE (NUR FUSSBALLER)
 let searchTimeout;
 async function searchTransfermarkt(query) {
     clearTimeout(searchTimeout);
@@ -858,8 +879,8 @@ async function searchTransfermarkt(query) {
     
     searchTimeout = setTimeout(async () => {
         try {
-            // 🎯 Wikipedia-Suche MIT "footballer" Filter
-            const url = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' footballer')}&limit=10&namespace=0&format=json&origin=*`;
+            // 🎯 DEUTSCHE Wikipedia-Suche MIT "Fußballspieler" Filter
+            const url = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballspieler')}&limit=10&namespace=0&format=json&origin=*`;
             const response = await fetch(url);
             const data = await response.json();
             
@@ -944,7 +965,7 @@ async function fetchWikipediaDetails(wikiUrl) {
         console.log('🔍 Lade Wikipedia-Details für:', title);
         
         // 🖼️ BILD LADEN
-        const imageUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${title}&prop=pageimages&format=json&pithumbsize=400&origin=*`;
+        const imageUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${title}&prop=pageimages&format=json&pithumbsize=400&origin=*`;
         const imageResponse = await fetch(imageUrl);
         const imageData = await imageResponse.json();
         
@@ -960,7 +981,7 @@ async function fetchWikipediaDetails(wikiUrl) {
         }
         
         // 📄 VOLLSTÄNDIGE SEITEN-DATEN LADEN (für Positionen & Titel)
-        const contentUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${title}&prop=revisions&rvprop=content&format=json&origin=*`;
+        const contentUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${title}&prop=revisions&rvprop=content&format=json&origin=*`;
         const contentResponse = await fetch(contentUrl);
         const contentData = await contentResponse.json();
         
@@ -980,8 +1001,8 @@ async function fetchWikipediaDetails(wikiUrl) {
 // 🎯 POSITIONEN EXTRAHIEREN
 function extractPositions(wikitext) {
     try {
-        // Suche nach "position = " im Infobox
-        const positionMatch = wikitext.match(/\|\s*position\s*=\s*([^\n\|]+)/i);
+        // Suche nach "Position = " oder "position = " im Infobox
+        const positionMatch = wikitext.match(/\|\s*[Pp]osition\s*=\s*([^\n\|]+)/i);
         
         if (positionMatch) {
             const positionText = positionMatch[1]
@@ -1028,8 +1049,8 @@ function extractAchievements(wikitext) {
     try {
         const achievements = [];
         
-        // Suche nach "honours" oder "awards" Sektion
-        const honoursMatch = wikitext.match(/==\s*(?:Honours|Awards|Career statistics)\s*==[\s\S]*?(?===|$)/i);
+        // Suche nach "Erfolge", "Titel", "Auszeichnungen" Sektion
+        const honoursMatch = wikitext.match(/==\s*(?:Erfolge|Titel|Auszeichnungen|Ehrungen)\s*==[\s\S]*?(?===|$)/i);
         
         if (honoursMatch) {
             const honoursText = honoursMatch[0];
@@ -1045,7 +1066,7 @@ function extractAchievements(wikitext) {
                     .replace(/{{[^}]+}}/g, '')
                     .trim();
                 
-                if (cleaned.length > 5 && !cleaned.match(/^(Runner-up|Individual|Team)/i)) {
+                if (cleaned.length > 5) {
                     achievements.push(cleaned);
                 }
             });
@@ -1079,7 +1100,7 @@ function generateTransfermarktLink(playerName) {
     const slugName = playerName
         .toLowerCase()
         .replace(/\s+/g, '-')
-        .replace(/[^a-z0-9-]/g, '');
+        .replace(/[^a-z0-9-äöüß]/g, '');
     
     const transfermarktUrl = `https://www.transfermarkt.de/${slugName}/profil/spieler`;
     
