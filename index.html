@@ -4,308 +4,242 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scheunentor zum Olymp</title>
-    <meta name="description" content="Fußball-Ratings-App mit Traumaufstellungen">
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0a0a0a">
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
+    
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
-
+        
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0a0a0a 0%, #1a1410 100%);
+            background: linear-gradient(135deg, #0a0a0a, #1a1410);
             color: #fff;
             min-height: 100vh;
-            padding-bottom: 80px;
+            padding: 20px;
         }
-
-        /* LOGIN OVERLAY */
-        .login-overlay {
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* 📱 HEADER */
+        .header {
+            background: linear-gradient(135deg, #1a1410, #0a0a0a);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid #D4AF37;
+        }
+        
+        .header-logo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .header-logo svg {
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.5));
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #D4AF37, #F4D03F);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        /* 🔐 LOGIN OVERLAY */
+        #loginOverlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
             background: rgba(0, 0, 0, 0.95);
-            display: flex;
-            align-items: center;
+            display: none;
             justify-content: center;
-            z-index: 10000;
-            backdrop-filter: blur(10px);
+            align-items: center;
+            z-index: 9999;
         }
-
+        
         .login-modal {
-            background: linear-gradient(135deg, #1a1410 0%, #0a0a0a 100%);
+            background: linear-gradient(135deg, #1a1410, #0a0a0a);
             padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            border-radius: 15px;
             text-align: center;
-            max-width: 400px;
-            width: 90%;
             border: 3px solid #D4AF37;
-            animation: slideIn 0.3s ease-out;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5);
         }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-50px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+        
+        .login-modal svg {
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.7));
         }
-
+        
         .login-modal h2 {
-            font-size: 2em;
-            margin-bottom: 10px;
             color: #D4AF37;
-        }
-
-        .login-modal p {
             margin-bottom: 30px;
-            color: #ccc;
+            font-size: 28px;
         }
-
+        
         .login-buttons {
             display: flex;
-            flex-direction: column;
-            gap: 15px;
+            gap: 20px;
         }
-
-        .login-btn {
-            padding: 15px 30px;
-            border: none;
-            border-radius: 12px;
-            font-size: 1.2em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            color: white;
-        }
-
-        .login-btn-cilian {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-        }
-
-        .login-btn-jan {
-            background: linear-gradient(135deg, #2ecc71, #27ae60);
-        }
-
-        .login-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px rgba(212,175,55,0.4);
-        }
-
-        .login-btn:active {
-            transform: translateY(0);
-        }
-
-        .header {
-            background: rgba(212, 175, 55, 0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 15px;
-            padding: 20px;
-            margin: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-        }
-
-        .user-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(26, 20, 16, 0.8);
-            padding: 10px 15px;
-            border-radius: 10px;
-            border: 2px solid #D4AF37;
-        }
-
-        .user-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #D4AF37, #F4D03F);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 1.2em;
-            color: #0a0a0a;
-        }
-
-        .header-content {
-            flex: 1;
-            text-align: center;
-        }
-
-        .header h1 {
-            color: #D4AF37;
-            font-size: 2em;
-            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
-            margin-bottom: 5px;
-        }
-
-        .header p {
-            color: #D4AF37;
-            font-size: 0.9em;
-        }
-
-        .logout-btn {
-            padding: 10px 20px;
-            background: #e74c3c;
-            border: none;
-            border-radius: 8px;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .logout-btn:hover {
-            background: #c0392b;
-            transform: translateY(-2px);
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
+        
+        /* 🎯 TABS */
         .tabs {
             display: flex;
             gap: 10px;
             margin-bottom: 30px;
-            flex-wrap: wrap;
+            border-bottom: 2px solid #D4AF37;
+            padding-bottom: 10px;
         }
-
+        
         .tab {
-            flex: 1;
-            min-width: 150px;
-            padding: 15px 30px;
-            background: rgba(26, 20, 16, 0.8);
-            border: 2px solid rgba(212, 175, 55, 0.3);
-            border-radius: 10px;
+            padding: 12px 25px;
+            background: transparent;
+            border: 2px solid #D4AF37;
+            border-radius: 10px 10px 0 0;
             color: #D4AF37;
             cursor: pointer;
+            font-weight: 600;
             transition: all 0.3s;
-            font-size: 1.1em;
-            font-weight: bold;
-            text-align: center;
             position: relative;
         }
-
+        
         .tab:hover {
-            background: rgba(212, 175, 55, 0.2);
-            border-color: #D4AF37;
-            transform: translateY(-2px);
+            background: rgba(212, 175, 55, 0.1);
         }
-
+        
         .tab.active {
-            background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
+            background: linear-gradient(135deg, #D4AF37, #F4D03F);
             color: #0a0a0a;
-            border-color: #D4AF37;
-            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+            border-color: transparent;
         }
-
-        .badge {
+        
+        .tab-badge {
             position: absolute;
             top: -8px;
             right: -8px;
-            background: #ff4444;
+            background: #e74c3c;
             color: white;
             border-radius: 50%;
             width: 24px;
             height: 24px;
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: center;
-            font-size: 0.75em;
+            font-size: 12px;
             font-weight: bold;
-            animation: pulse 2s infinite;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.7);
         }
-
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-
+        
         .tab-content {
             display: none;
         }
-
+        
         .tab-content.active {
             display: block;
         }
-
+        
+        /* 📝 FORMULARE */
         .form-group {
             margin-bottom: 20px;
-            position: relative;
         }
-
-        label {
+        
+        .form-group label {
             display: block;
-            margin-bottom: 8px;
             color: #D4AF37;
-            font-weight: bold;
+            margin-bottom: 8px;
+            font-weight: 600;
         }
-
-        input, select, textarea {
+        
+        input[type="text"],
+        input[type="number"],
+        textarea,
+        select {
             width: 100%;
             padding: 12px;
-            background: rgba(26, 20, 16, 0.8);
-            border: 2px solid rgba(212, 175, 55, 0.3);
-            border-radius: 8px;
+            background: #1a1410;
+            border: 2px solid #D4AF37;
+            border-radius: 10px;
             color: #fff;
-            font-size: 1em;
+            font-size: 16px;
             transition: all 0.3s;
         }
-
-        input:focus, select:focus, textarea:focus {
+        
+        input:focus,
+        textarea:focus,
+        select:focus {
             outline: none;
-            border-color: #D4AF37;
-            box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+            border-color: #F4D03F;
+            box-shadow: 0 0 10px rgba(244, 208, 63, 0.3);
         }
-
+        
         textarea {
             min-height: 100px;
             resize: vertical;
-            font-family: inherit;
         }
-
-        select {
-            cursor: pointer;
-            background-color: #2a2420;
+        
+        /* 🔍 AUTOCOMPLETE */
+        .autocomplete-container {
+            position: relative;
         }
-
-        .autocomplete-dropdown {
+        
+        #autocompleteDropdown {
             position: absolute;
             top: 100%;
             left: 0;
             right: 0;
-            background: rgba(20, 20, 30, 0.98);
+            background: #1a1410;
             border: 2px solid #D4AF37;
-            border-radius: 8px;
+            border-top: none;
+            border-radius: 0 0 10px 10px;
             max-height: 400px;
             overflow-y: auto;
             z-index: 1000;
-            margin-top: 5px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
             display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
         }
-
-        .autocomplete-dropdown.active {
+        
+        #autocompleteDropdown.active {
             display: block;
         }
-
+        
         .autocomplete-item {
             padding: 15px;
             cursor: pointer;
@@ -313,401 +247,401 @@
             display: flex;
             align-items: center;
             gap: 15px;
-            transition: all 0.2s;
+            transition: all 0.3s;
         }
-
+        
         .autocomplete-item:hover {
-            background: rgba(212, 175, 55, 0.3);
+            background: rgba(212, 175, 55, 0.1);
         }
-
+        
         .autocomplete-item img {
             width: 60px;
             height: 60px;
-            border-radius: 8px;
+            border-radius: 50%;
             object-fit: cover;
             border: 2px solid #D4AF37;
         }
-
+        
         .autocomplete-item-name {
             font-weight: bold;
-            color: #D4AF37;
-            font-size: 1.15em;
+            color: #F4D03F;
         }
-
+        
         .autocomplete-item-description {
-            font-size: 0.9em;
-            color: #aaa;
+            font-size: 14px;
+            color: #888;
         }
-
+        
+        /* 🖼️ BILD PREVIEW */
         .player-image {
-            width: 100%;
             max-width: 200px;
-            height: auto;
             border-radius: 10px;
             margin: 15px 0;
             border: 3px solid #D4AF37;
+            display: none;
         }
-
+        
+        /* 🔗 LINKS */
         .transfermarkt-link {
             display: inline-block;
-            margin: 10px 0;
+            margin: 15px 0;
             padding: 10px 20px;
-            background: rgba(212, 175, 55, 0.2);
-            border: 2px solid #D4AF37;
-            border-radius: 8px;
-            color: #D4AF37;
+            background: linear-gradient(135deg, #D4AF37, #F4D03F);
+            color: #0a0a0a;
             text-decoration: none;
-            font-weight: bold;
+            border-radius: 10px;
+            font-weight: 600;
             transition: all 0.3s;
         }
-
+        
         .transfermarkt-link:hover {
-            background: rgba(212, 175, 55, 0.4);
             transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.5);
         }
-
+        
+        /* 🎨 POSITION FILTERS */
         .position-filters {
             display: flex;
-            gap: 10px;
             flex-wrap: wrap;
+            gap: 10px;
             margin-top: 10px;
         }
-
+        
         .position-filter {
-            padding: 8px 16px;
-            background: rgba(26, 20, 16, 0.8);
-            border: 2px solid rgba(212, 175, 55, 0.3);
-            border-radius: 8px;
-            color: #D4AF37;
+            padding: 8px 15px;
+            background: #1a1410;
+            border: 2px solid #D4AF37;
+            border-radius: 20px;
             cursor: pointer;
             transition: all 0.3s;
-            font-weight: bold;
+            font-size: 14px;
         }
-
-        .position-filter:hover {
-            background: rgba(212, 175, 55, 0.2);
-            border-color: #D4AF37;
-        }
-
+        
         .position-filter.active {
-            background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
+            background: linear-gradient(135deg, #D4AF37, #F4D03F);
             color: #0a0a0a;
+            border-color: transparent;
         }
-
+        
+        /* 🎯 BUTTONS */
         .btn {
             padding: 12px 30px;
-            background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
+            background: linear-gradient(135deg, #D4AF37, #F4D03F);
             color: #0a0a0a;
             border: none;
-            border-radius: 8px;
-            font-size: 1.1em;
-            font-weight: bold;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
             cursor: pointer;
             transition: all 0.3s;
-            width: 100%;
-            margin-top: 10px;
+            margin-right: 10px;
         }
-
+        
         .btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.5);
         }
-
+        
         .btn-secondary {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-            color: white;
+            background: #333;
+            color: #D4AF37;
         }
-
+        
+        .btn-secondary:hover {
+            background: #444;
+        }
+        
+        /* 📊 PLAYER CARDS */
+        .player-card,
+        .shared-player-card {
+            background: linear-gradient(135deg, #1a1410, #0a0a0a);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #D4AF37;
+            transition: all 0.3s;
+        }
+        
+        .player-card:hover,
+        .shared-player-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+        
+        .player-card h3,
+        .shared-player-card h3 {
+            color: #F4D03F;
+            margin-bottom: 15px;
+        }
+        
+        .player-card img,
+        .shared-player-card img {
+            max-width: 150px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #D4AF37;
+        }
+        
+        /* 🏆 HALL OF FAME */
+        #hofList {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        /* ⚡ TRAUMAUFSTELLUNG */
+        .formation-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .formation-controls select {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        #formationGrid {
+            background: linear-gradient(135deg, #1a1410, #0a0a0a);
+            border: 2px solid #D4AF37;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 500px;
+            margin-bottom: 20px;
+        }
+        
+        .bench-container {
+            margin-top: 20px;
+        }
+        
+        #benchToggle {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        #benchSlots {
+            display: none;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        
+        #benchSlots.active {
+            display: grid;
+        }
+        
+        .bench-slot {
+            background: #1a1410;
+            border: 2px dashed #D4AF37;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888;
+        }
+        
+        /* ✅ SUCCESS MESSAGE */
         .success-message {
-            background: #2ecc71;
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
             color: white;
             padding: 15px;
             border-radius: 10px;
             margin-bottom: 20px;
-            animation: slideDown 0.3s;
+            text-align: center;
+            font-weight: 600;
+            animation: slideDown 0.3s ease;
         }
-
+        
         @keyframes slideDown {
-            from { transform: translateY(-20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-
-        .player-card {
-            background: rgba(26, 20, 16, 0.8);
-            border: 2px solid rgba(212, 175, 55, 0.3);
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 20px;
-            transition: all 0.3s;
-        }
-
-        .player-card:hover {
-            border-color: #D4AF37;
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
-        }
-
-        .shared-player-card {
-            background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(244,208,63,0.2));
-            border: 2px solid #D4AF37;
-            padding: 20px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin: 15px 0;
-        }
-
-        .stat-item {
-            background: rgba(255,255,255,0.1);
-            padding: 10px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .stat-label {
-            font-size: 0.85em;
-            color: #D4AF37;
-            margin-bottom: 5px;
-        }
-
-        .stat-value {
-            font-size: 1.3em;
-            font-weight: bold;
-        }
-
-        .formation-selector {
-            margin-bottom: 20px;
-        }
-
-        .field {
-            background: linear-gradient(to bottom, #2d5016 0%, #1a3409 100%);
-            border: 3px solid #fff;
-            border-radius: 10px;
-            padding: 30px 20px;
-            position: relative;
-            min-height: 600px;
-            margin-bottom: 20px;
-        }
-
-        .formation-row {
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            margin: 20px 0;
-            min-height: 120px;
-        }
-
-        .player-slot {
-            width: 90px;
-            height: 90px;
-            background: rgba(212, 175, 55, 0.3);
-            border: 2px solid #D4AF37;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            position: relative;
-            font-size: 0.9em;
-            text-align: center;
-            padding: 5px;
-        }
-
-        .player-slot:hover {
-            background: rgba(212, 175, 55, 0.5);
-            transform: scale(1.05);
-        }
-
-        .player-slot.filled {
-            background-size: cover;
-            background-position: center;
-            border-color: #F4D03F;
-        }
-
-        .bench-container {
-            margin-top: 30px;
-            padding: 20px;
-            background: rgba(26, 20, 16, 0.6);
-            border: 2px solid rgba(212, 175, 55, 0.3);
-            border-radius: 10px;
-        }
-
-        .bench-toggle {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 15px;
-            background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
-            color: #0a0a0a;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .bench-slots {
-            display: none;
-            grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-            gap: 15px;
-            justify-items: center;
-        }
-
-        .bench-slots.active {
-            display: grid;
-        }
-
+        
+        /* 📱 RESPONSIVE */
         @media (max-width: 768px) {
             .header {
                 flex-direction: column;
+                gap: 15px;
             }
-
-            .header h1 {
-                font-size: 1.5em;
+            
+            .tabs {
+                flex-wrap: wrap;
             }
-
-            .player-slot {
-                width: 70px;
-                height: 70px;
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+            }
+            
+            .login-buttons {
+                flex-direction: column;
+            }
+            
+            #hofList {
+                grid-template-columns: 1fr;
+            }
+            
+            #benchSlots {
+                grid-template-columns: repeat(2, 1fr);
             }
         }
     </style>
 </head>
 <body>
-
-<!-- LOGIN MODAL -->
-<div id="loginOverlay" class="login-overlay" style="display: none;">
-    <div class="login-modal">
-        <h2>🏆 Willkommen!</h2>
-        <p>Wer bist du?</p>
-        <div class="login-buttons">
-            <button class="login-btn login-btn-cilian" onclick="login('Cilian')">
-                🔵 Ich bin Cilian
-            </button>
-            <button class="login-btn login-btn-jan" onclick="login('Jan')">
-                🟢 Ich bin Jan
-            </button>
-        </div>
-    </div>
-</div>
-
-<div class="header">
-    <div class="user-info">
-        <div class="user-avatar" id="userAvatar">C</div>
-        <div>
-            <div style="font-size: 0.85em; color: #D4AF37;">Eingeloggt als</div>
-            <div style="font-weight: bold;" id="currentUserName">Cilian</div>
-        </div>
-    </div>
-    
-    <div class="header-content">
-        <h1>Scheunentor zum Olymp</h1>
-        <p>Die Götter des Fußballs</p>
-    </div>
-
-    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
-</div>
-
-<div class="container">
-    <!-- TABS -->
-    <div class="tabs">
-        <div class="tab active" data-tab="bewerten">⭐ Bewerten</div>
-        <div class="tab" data-tab="hof">🏆 Götter des Fußballs</div>
-        <div class="tab" data-tab="traumaufstellung">⚡ Traumaufstellung</div>
-        <div class="tab" data-tab="geteilt" style="position: relative;">
-            📲 Geteilte Spieler
-            <span id="sharedPlayersBadge" class="badge" style="display: none;">0</span>
+    <!-- 🔐 LOGIN OVERLAY -->
+    <div id="loginOverlay">
+        <div class="login-modal">
+            <svg width="80" height="80" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="48" fill="#0a0a0a" stroke="url(#goldGradient)" stroke-width="4"/>
+                <path d="M 30 70 L 30 45 Q 50 35 70 45 L 70 70 Z" fill="url(#goldGradient)"/>
+                <rect x="48" y="50" width="4" height="20" fill="#0a0a0a"/>
+                <line x1="30" y1="52" x2="70" y2="52" stroke="#0a0a0a" stroke-width="2"/>
+                <line x1="30" y1="61" x2="70" y2="61" stroke="#0a0a0a" stroke-width="2"/>
+                <defs>
+                    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#F4D03F;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#D4AF37;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+            </svg>
+            <h2>Wer bist du?</h2>
+            <div class="login-buttons">
+                <button onclick="login('Cilian')" class="btn">Cilian</button>
+                <button onclick="login('Jan')" class="btn">Jan</button>
+            </div>
         </div>
     </div>
 
-    <!-- TAB: BEWERTEN -->
-    <div id="tab-bewerten" class="tab-content active">
-        <div class="form-group">
-            <label for="playerSearch">🔍 Spieler suchen (Transfermarkt)</label>
-            <input type="text" id="playerSearch" placeholder="z.B. Lionel Messi" oninput="searchTransfermarkt(this.value)">
-            <div id="autocompleteDropdown" class="autocomplete-dropdown"></div>
-        </div>
-
-        <div class="form-group">
-            <label for="playerName">Spielername</label>
-            <input type="text" id="playerName" placeholder="z.B. Lionel Messi" readonly>
-        </div>
-
-        <div class="form-group">
-            <label>Spielerbild</label>
-            <img id="imagePreview" class="player-image" style="display: none;">
-        </div>
-
-        <div id="transfermarktLinkContainer"></div>
-        <div id="positionsContainer"></div>
-        <div id="achievementsContainer"></div>
-
-        <div class="form-group">
-            <label for="playerRating">Rating (0-99)</label>
-            <input type="number" id="playerRating" min="0" max="99" placeholder="z.B. 95">
-        </div>
-
-        <button onclick="savePlayer()" class="btn">💾 Spieler speichern</button>
-        <button onclick="sharePlayerWithFriend()" class="btn btn-secondary">📤 Spieler teilen</button>
-    </div>
-
-    <!-- TAB: GÖTTER DES FUSSBALLS -->
-    <div id="tab-hof" class="tab-content">
-        <h2 style="margin-bottom: 20px; color: #D4AF37;">🏆 Die Götter des Fußballs</h2>
-        <div id="hofList"></div>
-    </div>
-
-    <!-- TAB: TRAUMAUFSTELLUNG -->
-    <div id="tab-traumaufstellung" class="tab-content">
-        <div class="form-group">
-            <label for="squadSelector">⚡ Aufstellung wählen</label>
-            <select id="squadSelector" onchange="switchSquad()">
-                <option value="cilian">🔵 Cilians Traumaufstellung</option>
-                <option value="jan">🟢 Jans Traumaufstellung</option>
-            </select>
-        </div>
-
-        <div class="formation-selector">
-            <div class="form-group">
-                <label for="formationSelect">Formation wählen</label>
-                <select id="formationSelect" onchange="changeFormation()">
-                    <option value="4-4-2">4-4-2</option>
-                    <option value="4-3-3">4-3-3</option>
-                    <option value="3-5-2">3-5-2</option>
-                    <option value="4-2-3-1">4-2-3-1</option>
-                    <option value="5-3-2">5-3-2</option>
-                </select>
+    <div class="container">
+        <!-- 📱 HEADER -->
+        <div class="header">
+            <div class="header-logo">
+                <svg width="60" height="60" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="#0a0a0a" stroke="url(#goldGradient2)" stroke-width="4"/>
+                    <path d="M 30 70 L 30 45 Q 50 35 70 45 L 70 70 Z" fill="url(#goldGradient2)"/>
+                    <rect x="48" y="50" width="4" height="20" fill="#0a0a0a"/>
+                    <line x1="30" y1="52" x2="70" y2="52" stroke="#0a0a0a" stroke-width="2"/>
+                    <line x1="30" y1="61" x2="70" y2="61" stroke="#0a0a0a" stroke-width="2"/>
+                    <defs>
+                        <linearGradient id="goldGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#F4D03F;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#D4AF37;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="header-title">Scheunentor zum Olymp</span>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">C</div>
+                <span id="currentUserName">Cilian</span>
+                <button onclick="logout()" class="btn btn-secondary" style="margin-left: 15px; padding: 8px 15px;">🚪 Logout</button>
             </div>
         </div>
 
-        <div id="formationGrid" class="field"></div>
-
-        <div class="bench-container">
-            <button class="bench-toggle" id="benchToggle">🪑 Ersatzbank aufklappen</button>
-            <div class="bench-slots" id="benchSlots"></div>
+        <!-- 🎯 TABS -->
+        <div class="tabs">
+            <div class="tab active" data-tab="bewerten">⭐ Spieler bewerten</div>
+            <div class="tab" data-tab="hof">👑 Die Götter des Fußballs</div>
+            <div class="tab" data-tab="geteilt">
+                📲 Geteilte Spieler
+                <span class="tab-badge" id="sharedPlayersBadge">0</span>
+            </div>
+            <div class="tab" data-tab="aufstellung">⚡ Traumaufstellung</div>
         </div>
 
-        <button onclick="saveSquad()" class="btn">💾 Aufstellung speichern</button>
+        <!-- TAB 1: SPIELER BEWERTEN -->
+        <div id="tab-bewerten" class="tab-content active">
+            <h2 style="color: #D4AF37; margin-bottom: 20px;">Spieler bewerten</h2>
+            
+            <div class="form-group autocomplete-container">
+                <label>Spieler suchen (Wikipedia)</label>
+                <input type="text" id="playerSearch" placeholder="z.B. Lionel Messi" oninput="searchTransfermarkt(this.value)">
+                <div id="autocompleteDropdown"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>Spielername</label>
+                <input type="text" id="playerName" placeholder="Automatisch ausgefüllt" readonly>
+            </div>
+            
+            <img id="imagePreview" class="player-image">
+            
+            <div id="transfermarktLinkContainer"></div>
+            
+            <div id="positionsContainer"></div>
+            
+            <div id="achievementsContainer"></div>
+            
+            <div class="form-group">
+                <label>Rating (0-99)</label>
+                <input type="number" id="playerRating" min="0" max="99" placeholder="z.B. 92">
+            </div>
+            
+            <button onclick="savePlayer()" class="btn">💾 Speichern</button>
+            <button onclick="sharePlayerWithFriend()" class="btn btn-secondary">📤 Mit Freund teilen</button>
+        </div>
+
+        <!-- TAB 2: HALL OF FAME -->
+        <div id="tab-hof" class="tab-content">
+            <h2 style="color: #D4AF37; margin-bottom: 20px;">Die Götter des Fußballs</h2>
+            <div id="hofList"></div>
+        </div>
+
+        <!-- TAB 3: GETEILTE SPIELER -->
+        <div id="tab-geteilt" class="tab-content">
+            <h2 style="color: #D4AF37; margin-bottom: 20px;">Geteilte Spieler</h2>
+            <div id="sharedPlayersList"></div>
+        </div>
+
+        <!-- TAB 4: TRAUMAUFSTELLUNG -->
+        <div id="tab-aufstellung" class="tab-content">
+            <h2 style="color: #D4AF37; margin-bottom: 20px;">Traumaufstellung</h2>
+            
+            <div class="formation-controls">
+                <select id="squadSelector" onchange="switchSquad()">
+                    <option value="cilian">Cilian's Aufstellung</option>
+                    <option value="jan">Jan's Aufstellung</option>
+                </select>
+                
+                <select id="formationSelect" onchange="changeFormation()">
+                    <option value="4-4-2">4-4-2</option>
+                    <option value="4-3-3">4-3-3</option>
+                    <option value="4-2-3-1">4-2-3-1</option>
+                    <option value="3-5-2">3-5-2</option>
+                    <option value="3-4-3">3-4-3</option>
+                    <option value="5-3-2">5-3-2</option>
+                </select>
+            </div>
+            
+            <div id="formationGrid"></div>
+            
+            <div class="bench-container">
+                <button id="benchToggle" class="btn">🔽 Ersatzbank (7 Plätze)</button>
+                <div id="benchSlots">
+                    <div class="bench-slot">Ersatz 1</div>
+                    <div class="bench-slot">Ersatz 2</div>
+                    <div class="bench-slot">Ersatz 3</div>
+                    <div class="bench-slot">Ersatz 4</div>
+                    <div class="bench-slot">Ersatz 5</div>
+                    <div class="bench-slot">Ersatz 6</div>
+                    <div class="bench-slot">Ersatz 7</div>
+                </div>
+            </div>
+            
+            <button onclick="saveSquad()" class="btn" style="margin-top: 20px;">💾 Aufstellung speichern</button>
+        </div>
     </div>
-
-    <!-- TAB: GETEILTE SPIELER -->
-    <div id="tab-geteilt" class="tab-content">
-        <h2 style="margin-bottom: 20px; color: #D4AF37;">📲 Von Freunden geteilte Spieler</h2>
-        <div id="sharedPlayersList"></div>
-    </div>
-
-</div>
-
-<!-- 🔥 FIREBASE SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js"></script>
 
 <script>
 // 🔥 FIREBASE KONFIGURATION
@@ -731,6 +665,29 @@ let currentUser = '';
 let friendUser = '';
 let selectedPlayerData = null;
 let currentSquad = 'cilian';
+
+// 📌 POSITIONS-MAPPING (WIKIPEDIA → DEINE ABKÜRZUNGEN)
+const positionMap = {
+    'Goalkeeper': 'TW',
+    'Defender': 'IV',
+    'Centre-back': 'IV',
+    'Left-back': 'LV',
+    'Right-back': 'RV',
+    'Sweeper': 'IV',
+    'Midfielder': 'ZM',
+    'Defensive midfielder': 'ZDM',
+    'Central midfielder': 'ZM',
+    'Attacking midfielder': 'ZOM',
+    'Left midfielder': 'LM',
+    'Right midfielder': 'RM',
+    'Winger': 'LF',
+    'Left winger': 'LF',
+    'Right winger': 'RF',
+    'Forward': 'ST',
+    'Striker': 'ST',
+    'Centre-forward': 'MS',
+    'Second striker': 'ZOM'
+};
 
 // 🔐 LOGIN-SYSTEM
 function checkLogin() {
@@ -858,7 +815,7 @@ function setupRealtimeListener() {
                     updateSharedPlayersBadge();
                     
                     if (Notification.permission === 'granted') {
-                        new Notification(`🏆 ${data.sharedBy} möchte deine Meinung!`, {
+                        new Notification(`${data.sharedBy} möchte deine Meinung!`, {
                             body: `Bewerte ${data.playerName}!`,
                             icon: data.playerImage
                         });
@@ -887,7 +844,7 @@ function updateSharedPlayersBadge() {
         });
 }
 
-// 🔍 TRANSFERMARKT-SUCHE
+// 🔍 WIKIPEDIA-SUCHE (NUR FUSSBALLER)
 let searchTimeout;
 async function searchTransfermarkt(query) {
     clearTimeout(searchTimeout);
@@ -901,127 +858,235 @@ async function searchTransfermarkt(query) {
     
     searchTimeout = setTimeout(async () => {
         try {
-            const proxyUrl = 'https://api.allorigins.win/raw?url=';
-            const apiUrl = `https://transfermarkt-api.fly.dev/players/search/${encodeURIComponent(query)}`;
-            const response = await fetch(proxyUrl + encodeURIComponent(apiUrl));
+            // 🎯 Wikipedia-Suche MIT "footballer" Filter
+            const url = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' footballer')}&limit=10&namespace=0&format=json&origin=*`;
+            const response = await fetch(url);
             const data = await response.json();
             
-            console.log('✅ Transfermarkt:', data);
+            console.log('✅ Wikipedia-Suche:', data);
             
-            let playerList = [];
-            if (Array.isArray(data)) {
-                playerList = data;
-            } else if (data.results) {
-                playerList = data.results;
+            if (data[1].length === 0) {
+                showAutocompleteMessage('💡 Keine Fußballer gefunden.');
+                return;
             }
             
-            if (playerList.length > 0) {
-                showTransfermarktSuggestions(playerList);
-            } else {
-                showAutocompleteMessage('💡 Keine Spieler gefunden.');
-            }
+            // Array von Spieler-Objekten erstellen
+            const players = data[1].map((name, index) => ({
+                name: name,
+                description: data[2][index] || '',
+                url: data[3][index] || ''
+            }));
+            
+            showWikipediaSuggestions(players);
             
         } catch (error) {
-            console.error('❌ Transfermarkt-Fehler:', error);
+            console.error('❌ Wikipedia-Fehler:', error);
             showAutocompleteMessage('⚠️ Fehler bei der Suche');
         }
     }, 500);
 }
 
-function showTransfermarktSuggestions(players) {
+function showWikipediaSuggestions(players) {
     const dropdown = document.getElementById('autocompleteDropdown');
     dropdown.innerHTML = '';
     
-    players.slice(0, 8).forEach(player => {
+    players.forEach(player => {
         const div = document.createElement('div');
         div.className = 'autocomplete-item';
         
         div.innerHTML = `
-            <img src="${player.playerImage || player.image || 'https://via.placeholder.com/60'}" onerror="this.src='https://via.placeholder.com/60?text=TM'">
+            <img src="https://via.placeholder.com/60?text=${player.name.charAt(0)}" style="background: linear-gradient(135deg, #D4AF37, #F4D03F);">
             <div>
                 <div class="autocomplete-item-name">${player.name}</div>
-                <div class="autocomplete-item-description">
-                    ${player.position || ''} • ${player.club?.name || player.clubName || ''}
-                </div>
+                <div class="autocomplete-item-description">${player.description || 'Fußballspieler'}</div>
             </div>
         `;
         
-        div.addEventListener('click', () => selectPlayerFromTransfermarkt(player));
+        div.addEventListener('click', () => selectPlayerFromWikipedia(player));
         dropdown.appendChild(div);
     });
     
     dropdown.classList.add('active');
 }
 
-async function selectPlayerFromTransfermarkt(player) {
+async function selectPlayerFromWikipedia(player) {
     console.log('✅ Spieler ausgewählt:', player);
     
     document.getElementById('playerSearch').value = player.name;
     document.getElementById('playerName').value = player.name;
     
-    selectedPlayerData = player;
-    
-    // Bild anzeigen
-    if (player.playerImage || player.image) {
-        const preview = document.getElementById('imagePreview');
-        preview.src = player.playerImage || player.image;
-        preview.style.display = 'block';
-    }
-    
-    // Transfermarkt-Link
-    const profileUrl = `https://www.transfermarkt.de${player.id}`;
-    document.getElementById('transfermarktLinkContainer').innerHTML = 
-        `<a href="${profileUrl}" target="_blank" class="transfermarkt-link">🔗 Transfermarkt-Profil öffnen</a>`;
-    
-    // 🎯 DETAILS LADEN (Position + Erfolge)
-    try {
-        const proxyUrl = 'https://api.allorigins.win/raw?url=';
-        const detailUrl = `https://transfermarkt-api.fly.dev/players${player.id}/profile`;
-        const response = await fetch(proxyUrl + encodeURIComponent(detailUrl));
-        const details = await response.json();
-        
-        console.log('✅ Details:', details);
-        
-        // Position
-        if (details.positions) {
-            let html = '<div class="form-group"><label>Positionen (automatisch erkannt)</label>';
-            html += `<p><strong>Hauptposition:</strong> ${details.positions.main || '—'}</p>`;
-            if (details.positions.other && details.positions.other.length > 0) {
-                html += `<p><strong>Alternative:</strong> ${details.positions.other.join(', ')}</p>`;
-            }
-            html += '</div>';
-            document.getElementById('positionsContainer').innerHTML = html;
-        }
-        
-        // Erfolge laden
-        await fetchPlayerAchievements(player.id);
-        
-    } catch (error) {
-        console.error('❌ Detail-Fehler:', error);
-    }
+    selectedPlayerData = {
+        name: player.name,
+        wikiUrl: player.url,
+        image: null,
+        positions: [],
+        achievements: [],
+        achievementsCount: 0
+    };
     
     hideAutocomplete();
+    
+    // 🎯 WIKIPEDIA-DETAILS LADEN
+    await fetchWikipediaDetails(player.url);
+    
+    // 🎯 TRANSFERMARKT-LINK GENERIEREN
+    generateTransfermarktLink(player.name);
+    
     document.getElementById('playerRating').focus();
 }
 
-async function fetchPlayerAchievements(playerId) {
+// 📰 WIKIPEDIA-DETAILS LADEN
+async function fetchWikipediaDetails(wikiUrl) {
     try {
-        const proxyUrl = 'https://api.allorigins.win/raw?url=';
-        const achievementsUrl = `https://transfermarkt-api.fly.dev/players${playerId}/achievements`;
-        const response = await fetch(proxyUrl + encodeURIComponent(achievementsUrl));
-        const data = await response.json();
+        const title = wikiUrl.split('/wiki/')[1];
+        if (!title) return;
         
-        if (data && data.length > 0) {
-            selectedPlayerData.achievements = data.map(a => a.title || a.competition || a);
+        console.log('🔍 Lade Wikipedia-Details für:', title);
+        
+        // 🖼️ BILD LADEN
+        const imageUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${title}&prop=pageimages&format=json&pithumbsize=400&origin=*`;
+        const imageResponse = await fetch(imageUrl);
+        const imageData = await imageResponse.json();
+        
+        const pages = imageData.query.pages;
+        const pageId = Object.keys(pages)[0];
+        
+        if (pages[pageId].thumbnail) {
+            selectedPlayerData.image = pages[pageId].thumbnail.source;
+            const preview = document.getElementById('imagePreview');
+            preview.src = selectedPlayerData.image;
+            preview.style.display = 'block';
+            console.log('✅ Bild geladen:', selectedPlayerData.image);
+        }
+        
+        // 📄 VOLLSTÄNDIGE SEITEN-DATEN LADEN (für Positionen & Titel)
+        const contentUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${title}&prop=revisions&rvprop=content&format=json&origin=*`;
+        const contentResponse = await fetch(contentUrl);
+        const contentData = await contentResponse.json();
+        
+        const pageContent = contentData.query.pages[pageId].revisions[0]['*'];
+        
+        // 🎯 POSITIONEN EXTRAHIEREN
+        extractPositions(pageContent);
+        
+        // TITEL & AUSZEICHNUNGEN EXTRAHIEREN
+        extractAchievements(pageContent);
+        
+    } catch (error) {
+        console.error('❌ Wikipedia-Details-Fehler:', error);
+    }
+}
+
+// 🎯 POSITIONEN EXTRAHIEREN
+function extractPositions(wikitext) {
+    try {
+        // Suche nach "position = " im Infobox
+        const positionMatch = wikitext.match(/\|\s*position\s*=\s*([^\n\|]+)/i);
+        
+        if (positionMatch) {
+            const positionText = positionMatch[1]
+                .replace(/\[\[|\]\]/g, '') // Wiki-Links entfernen
+                .replace(/<[^>]+>/g, '') // HTML entfernen
+                .split(/,|\/|\(/) // Split bei Komma, Slash, Klammer
+                .map(p => p.trim())
+                .filter(p => p.length > 0);
             
-            let html = '<div class="form-group"><label>🏆 Erfolge & Titel</label><textarea readonly>';
-            html += selectedPlayerData.achievements.join('\n');
-            html += '</textarea></div>';
-            document.getElementById('achievementsContainer').innerHTML = html;
+            console.log('✅ Gefundene Positionen:', positionText);
+            
+            // In deine Abkürzungen umwandeln
+            const convertedPositions = positionText
+                .map(pos => {
+                    for (const [key, value] of Object.entries(positionMap)) {
+                        if (pos.toLowerCase().includes(key.toLowerCase())) {
+                            return { short: value, full: key };
+                        }
+                    }
+                    return null;
+                })
+                .filter(p => p !== null);
+            
+            selectedPlayerData.positions = convertedPositions;
+            
+            if (convertedPositions.length > 0) {
+                let html = '<div class="form-group"><label>Positionen (automatisch erkannt)</label>';
+                html += '<div class="position-filters">';
+                convertedPositions.forEach(pos => {
+                    html += `<span class="position-filter active">${pos.short} (${pos.full})</span>`;
+                });
+                html += '</div></div>';
+                document.getElementById('positionsContainer').innerHTML = html;
+                console.log('✅ Positionen angezeigt:', convertedPositions);
+            }
         }
     } catch (error) {
-        console.error('❌ Erfolge-Fehler:', error);
+        console.error('❌ Positions-Fehler:', error);
     }
+}
+
+// TITEL & AUSZEICHNUNGEN EXTRAHIEREN
+function extractAchievements(wikitext) {
+    try {
+        const achievements = [];
+        
+        // Suche nach "honours" oder "awards" Sektion
+        const honoursMatch = wikitext.match(/==\s*(?:Honours|Awards|Career statistics)\s*==[\s\S]*?(?===|$)/i);
+        
+        if (honoursMatch) {
+            const honoursText = honoursMatch[0];
+            
+            // Zähle Liste-Items (beginnen mit *)
+            const listItems = honoursText.match(/^\*[^\n]+/gm) || [];
+            
+            listItems.forEach(item => {
+                const cleaned = item
+                    .replace(/^\*+/, '')
+                    .replace(/\[\[|\]\]/g, '')
+                    .replace(/<[^>]+>/g, '')
+                    .replace(/{{[^}]+}}/g, '')
+                    .trim();
+                
+                if (cleaned.length > 5 && !cleaned.match(/^(Runner-up|Individual|Team)/i)) {
+                    achievements.push(cleaned);
+                }
+            });
+        }
+        
+        selectedPlayerData.achievements = achievements;
+        selectedPlayerData.achievementsCount = achievements.length;
+        
+        console.log(`✅ ${achievements.length} Titel gefunden`);
+        
+        if (achievements.length > 0) {
+            let html = '<div class="form-group">';
+            html += `<label>Titel und Auszeichnungen (${achievements.length})</label>`;
+            html += '<textarea readonly style="min-height: 150px;">';
+            html += achievements.join('\n');
+            html += '</textarea></div>';
+            document.getElementById('achievementsContainer').innerHTML = html;
+        } else {
+            document.getElementById('achievementsContainer').innerHTML = 
+                '<div class="form-group"><label>Titel und Auszeichnungen</label><p>Keine Daten gefunden</p></div>';
+        }
+        
+    } catch (error) {
+        console.error('❌ Achievements-Fehler:', error);
+    }
+}
+
+// 🔗 TRANSFERMARKT-LINK GENERIEREN
+function generateTransfermarktLink(playerName) {
+    // Format: /vorname-nachname/profil/spieler/XXXXX
+    const slugName = playerName
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '');
+    
+    const transfermarktUrl = `https://www.transfermarkt.de/${slugName}/profil/spieler`;
+    
+    document.getElementById('transfermarktLinkContainer').innerHTML = 
+        `<a href="${transfermarktUrl}" target="_blank" class="transfermarkt-link">🔗 Transfermarkt-Profil öffnen</a>`;
+    
+    console.log('✅ Transfermarkt-Link:', transfermarktUrl);
 }
 
 function showAutocompleteLoading() {
@@ -1041,6 +1106,12 @@ function hideAutocomplete() {
     dropdown.classList.remove('active');
 }
 
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.form-group')) {
+        hideAutocomplete();
+    }
+});
+
 // 💾 SPIELER SPEICHERN
 function savePlayer() {
     if (!selectedPlayerData) {
@@ -1059,9 +1130,10 @@ function savePlayer() {
         name: selectedPlayerData.name,
         rating: rating,
         tier: getTierByRating(rating),
-        image: selectedPlayerData.playerImage || selectedPlayerData.image,
-        position: selectedPlayerData.position || '',
+        image: selectedPlayerData.image || 'https://via.placeholder.com/200?text=' + selectedPlayerData.name.charAt(0),
+        positions: selectedPlayerData.positions || [],
         achievements: selectedPlayerData.achievements || [],
+        achievementsCount: selectedPlayerData.achievementsCount || 0,
         date: new Date().toISOString(),
         createdBy: currentUser
     };
@@ -1092,10 +1164,11 @@ async function sharePlayerWithFriend() {
     try {
         const shareData = {
             playerName: selectedPlayerData.name,
-            playerImage: selectedPlayerData.playerImage || selectedPlayerData.image,
-            transfermarktUrl: `https://www.transfermarkt.de${selectedPlayerData.id}`,
-            position: selectedPlayerData.position || '',
+            playerImage: selectedPlayerData.image || 'https://via.placeholder.com/200?text=' + selectedPlayerData.name.charAt(0),
+            wikiUrl: selectedPlayerData.wikiUrl || '',
+            positions: selectedPlayerData.positions || [],
             achievements: selectedPlayerData.achievements || [],
+            achievementsCount: selectedPlayerData.achievementsCount || 0,
             sharedBy: currentUser,
             sharedTo: friendUser,
             timestamp: firebase.firestore.FieldValue.serverTimestamp(),
@@ -1156,20 +1229,21 @@ function createSharedPlayerCard(data, docId) {
         html += `<img src="${data.playerImage}" class="player-image">`;
     }
     
-    if (data.transfermarktUrl) {
-        html += `<a href="${data.transfermarktUrl}" target="_blank" class="transfermarkt-link">🔗 Transfermarkt</a>`;
+    if (data.positions && data.positions.length > 0) {
+        html += '<p><strong>Positionen:</strong> ';
+        html += data.positions.map(p => `${p.short} (${p.full})`).join(', ');
+        html += '</p>';
     }
     
-    if (data.position) {
-        html += `<p><strong>Position:</strong> ${data.position}</p>`;
-    }
-    
-    if (data.achievements && data.achievements.length > 0) {
-        html += '<h4 style="margin-top: 15px; color: #D4AF37;">🏆 Erfolge:</h4><ul>';
-        data.achievements.forEach(ach => {
-            html += `<li>${ach}</li>`;
-        });
-        html += '</ul>';
+    if (data.achievementsCount > 0) {
+        html += `<h4 style="margin-top: 15px; color: #D4AF37;">${data.achievementsCount} Titel und Auszeichnungen</h4>`;
+        if (data.achievements && data.achievements.length > 0) {
+            html += '<ul style="max-height: 200px; overflow-y: auto;">';
+            data.achievements.forEach(ach => {
+                html += `<li>${ach}</li>`;
+            });
+            html += '</ul>';
+        }
     }
     
     html += `
@@ -1210,8 +1284,9 @@ async function rateSharedPlayer(docId) {
             rating: averageRating,
             tier: getTierByRating(averageRating),
             image: data.playerImage,
-            position: data.position,
-            achievements: data.achievements,
+            positions: data.positions || [],
+            achievements: data.achievements || [],
+            achievementsCount: data.achievementsCount || 0,
             date: new Date().toISOString(),
             createdBy: currentUser
         };
@@ -1244,7 +1319,7 @@ function getTierByRating(rating) {
     return 'cl';
 }
 
-// 🏆 HALL OF FAME
+// HALL OF FAME
 function loadHOF() {
     const players = JSON.parse(localStorage.getItem('players') || '[]');
     players.sort((a, b) => b.rating - a.rating);
@@ -1270,8 +1345,14 @@ function loadHOF() {
             html += `<img src="${player.image}" class="player-image">`;
         }
         
-        if (player.position) {
-            html += `<p><strong>Position:</strong> ${player.position}</p>`;
+        if (player.positions && player.positions.length > 0) {
+            html += '<p><strong>Positionen:</strong> ';
+            html += player.positions.map(p => p.short).join(', ');
+            html += '</p>';
+        }
+        
+        if (player.achievementsCount > 0) {
+            html += `<p><strong>${player.achievementsCount} Titel</strong></p>`;
         }
         
         html += `<button onclick="deletePlayer('${player.name}')" class="btn btn-secondary">🗑️ Löschen</button>`;
