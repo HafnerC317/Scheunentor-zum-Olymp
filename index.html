@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>⚽ Scheunentor zum Olymp</title>
+    <title>Scheunentor zum Olymp</title>
     <meta name="description" content="Fußball-Ratings-App mit Traumaufstellungen">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1a1a2e">
@@ -22,6 +22,94 @@
             padding-bottom: 80px;
         }
 
+        /* LOGIN MODAL */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            backdrop-filter: blur(10px);
+        }
+
+        .login-modal {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            border: 3px solid #FFD700;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-modal h2 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-modal p {
+            margin-bottom: 30px;
+            color: #ccc;
+        }
+
+        .login-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .login-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #1a1a2e;
+        }
+
+        .login-btn-cilian {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .login-btn-jan {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255,215,0,0.4);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
         .header {
             background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
             padding: 20px;
@@ -30,6 +118,14 @@
             position: sticky;
             top: 0;
             z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-content {
+            flex: 1;
+            text-align: center;
         }
 
         .header h1 {
@@ -39,6 +135,45 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 10px 15px;
+            border-radius: 10px;
+            border: 2px solid #FFD700;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #1a1a2e;
+        }
+
+        .logout-btn {
+            padding: 8px 15px;
+            background: #e74c3c;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
         }
 
         .container {
@@ -335,6 +470,11 @@
         }
 
         @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
             .header h1 {
                 font-size: 1.3em;
             }
@@ -348,14 +488,46 @@
                 height: 50px;
                 font-size: 0.65em;
             }
+
+            .user-info {
+                font-size: 0.9em;
+            }
         }
     </style>
 </head>
 <body>
 
+<!-- LOGIN MODAL -->
+<div id="loginOverlay" class="login-overlay" style="display: none;">
+    <div class="login-modal">
+        <h2>🏆 Willkommen!</h2>
+        <p>Wer bist du?</p>
+        <div class="login-buttons">
+            <button class="login-btn login-btn-cilian" onclick="login('Cilian')">
+                🔵 Ich bin Cilian
+            </button>
+            <button class="login-btn login-btn-jan" onclick="login('Jan')">
+                🟢 Ich bin Jan
+            </button>
+        </div>
+    </div>
+</div>
+
 <div class="header">
-    <h1>⚽ Scheunentor zum Olymp</h1>
-    <p>Die Götter des Fußballs</p>
+    <div class="user-info">
+        <div class="user-avatar" id="userAvatar">C</div>
+        <div>
+            <div style="font-size: 0.85em; color: #FFD700;">Eingeloggt als</div>
+            <div style="font-weight: bold;" id="currentUserName">Cilian</div>
+        </div>
+    </div>
+    
+    <div class="header-content">
+        <h1>Scheunentor zum Olymp</h1>
+        <p>Die Götter des Fußballs</p>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">🚪 Logout</button>
 </div>
 
 <div class="container">
@@ -480,12 +652,79 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const messaging = firebase.messaging();
 
-// 🎯 USER-NAMEN (⚠️ HIER ANPASSEN!)
-let currentUser = 'Cilian'; // ⚠️ Dein Name!
-let friendUser = 'Jan';     // ⚠️ Name deines Freundes!
+// 🎯 USER-VARIABLEN (werden durch Login gesetzt)
+let currentUser = '';
+let friendUser = '';
 
 // 🔥 WEB-PUSH-SCHLÜSSEL (VAPID KEY)
 const VAPID_KEY = 'BIbngyZBNqqhFpylEe1pZtIJI0JB6TAWcXKmuzmJUHWaA8KwCOYaHggCrv-8CtBxHZ3dWJn6cZBh2oxhYO_G1-M';
+
+// 🔐 LOGIN-SYSTEM
+function checkLogin() {
+    const savedUser = localStorage.getItem('loggedInUser');
+    
+    if (!savedUser) {
+        // Kein User eingeloggt → Login-Modal anzeigen
+        document.getElementById('loginOverlay').style.display = 'flex';
+    } else {
+        // User gefunden → automatisch einloggen
+        currentUser = savedUser;
+        friendUser = (savedUser === 'Cilian') ? 'Jan' : 'Cilian';
+        updateUserUI();
+        initializeApp();
+    }
+}
+
+function login(username) {
+    currentUser = username;
+    friendUser = (username === 'Cilian') ? 'Jan' : 'Cilian';
+    
+    // User in localStorage speichern
+    localStorage.setItem('loggedInUser', username);
+    
+    // Modal ausblenden
+    document.getElementById('loginOverlay').style.display = 'none';
+    
+    // UI aktualisieren
+    updateUserUI();
+    
+    // App initialisieren
+    initializeApp();
+    
+    console.log(`✅ Eingeloggt als: ${currentUser}`);
+}
+
+function logout() {
+    if (!confirm('Wirklich ausloggen?')) return;
+    
+    // User aus localStorage löschen
+    localStorage.removeItem('loggedInUser');
+    
+    // Seite neu laden
+    location.reload();
+}
+
+function updateUserUI() {
+    // Avatar aktualisieren
+    const avatar = document.getElementById('userAvatar');
+    avatar.textContent = currentUser.charAt(0).toUpperCase();
+    
+    if (currentUser === 'Cilian') {
+        avatar.style.background = 'linear-gradient(135deg, #3498db, #2980b9)';
+    } else {
+        avatar.style.background = 'linear-gradient(135deg, #2ecc71, #27ae60)';
+    }
+    
+    // Name aktualisieren
+    document.getElementById('currentUserName').textContent = currentUser;
+}
+
+function initializeApp() {
+    requestNotificationPermission();
+    updateSharedPlayersBadge();
+    setupRealtimeListener();
+    renderFormation('4-3-3');
+}
 
 // Push-Berechtigung anfordern und Token erhalten
 function requestNotificationPermission() {
@@ -538,8 +777,8 @@ messaging.onMessage((payload) => {
     const notificationTitle = payload.notification.title;
     const notificationOptions = {
         body: payload.notification.body,
-        icon: payload.notification.icon || 'https://via.placeholder.com/128?text=⚽',
-        badge: 'https://via.placeholder.com/96?text=⚽'
+        icon: payload.notification.icon || 'https://via.placeholder.com/128?text=SZO',
+        badge: 'https://via.placeholder.com/96?text=SZO'
     };
     
     if (Notification.permission === 'granted') {
@@ -562,31 +801,35 @@ if ('serviceWorker' in navigator) {
 }
 
 // 🔥 ECHTZEIT-LISTENER FÜR GETEILTE SPIELER
-db.collection('sharedPlayers')
-    .where('sharedTo', '==', currentUser)
-    .where('status', '==', 'pending')
-    .onSnapshot((snapshot) => {
-        snapshot.docChanges().forEach((change) => {
-            if (change.type === 'added') {
-                const data = change.doc.data();
-                console.log('📬 Neuer geteilter Spieler:', data.playerName);
-                
-                updateSharedPlayersBadge();
-                
-                if (Notification.permission === 'granted') {
-                    new Notification(`⚽ ${data.sharedBy} möchte deine Meinung!`, {
-                        body: `Bewerte ${data.playerName}!`,
-                        icon: data.playerImage || 'https://via.placeholder.com/128?text=⚽'
-                    });
+function setupRealtimeListener() {
+    db.collection('sharedPlayers')
+        .where('sharedTo', '==', currentUser)
+        .where('status', '==', 'pending')
+        .onSnapshot((snapshot) => {
+            snapshot.docChanges().forEach((change) => {
+                if (change.type === 'added') {
+                    const data = change.doc.data();
+                    console.log('📬 Neuer geteilter Spieler:', data.playerName);
+                    
+                    updateSharedPlayersBadge();
+                    
+                    if (Notification.permission === 'granted') {
+                        new Notification(`🏆 ${data.sharedBy} möchte deine Meinung!`, {
+                            body: `Bewerte ${data.playerName}!`,
+                            icon: data.playerImage || 'https://via.placeholder.com/128?text=SZO'
+                        });
+                    }
                 }
-            }
+            });
+            
+            loadSharedPlayers();
         });
-        
-        loadSharedPlayers();
-    });
+}
 
 // Badge-Zähler aktualisieren
 function updateSharedPlayersBadge() {
+    if (!currentUser) return;
+    
     db.collection('sharedPlayers')
         .where('sharedTo', '==', currentUser)
         .where('status', '==', 'pending')
@@ -780,7 +1023,8 @@ function savePlayer() {
         altPositions: selectedPlayerData?.otherPositions || [],
         achievements: selectedPlayerAchievements,
         stats: selectedPlayerStats,
-        date: new Date().toISOString()
+        date: new Date().toISOString(),
+        createdBy: currentUser
     };
     
     let players = JSON.parse(localStorage.getItem('players') || '[]');
@@ -842,6 +1086,8 @@ async function sharePlayerWithFriend() {
 
 // GETEILTE SPIELER LADEN
 async function loadSharedPlayers() {
+    if (!currentUser) return;
+    
     try {
         const snapshot = await db.collection('sharedPlayers')
             .where('sharedTo', '==', currentUser)
@@ -964,7 +1210,8 @@ async function rateSharedPlayer(docId) {
             altPositions: data.altPositions,
             achievements: data.achievements,
             stats: data.stats,
-            date: new Date().toISOString()
+            date: new Date().toISOString(),
+            createdBy: currentUser
         };
         
         let players = JSON.parse(localStorage.getItem('players') || '[]');
@@ -1289,11 +1536,9 @@ document.getElementById('playerImage').addEventListener('input', function() {
     }
 });
 
-// BEIM LADEN
+// BEIM LADEN: LOGIN PRÜFEN
 window.addEventListener('load', () => {
-    requestNotificationPermission();
-    updateSharedPlayersBadge();
-    renderFormation('4-3-3');
+    checkLogin();
 });
 </script>
 
