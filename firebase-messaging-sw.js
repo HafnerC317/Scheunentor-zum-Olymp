@@ -1,8 +1,9 @@
-// firebase-messaging-sw.js
+// Firebase Cloud Messaging Service Worker
+
 importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js');
 importScripts('https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging-compat.js');
 
-// Firebase Config (GLEICHE WIE IN index.html!)
+// Firebase-Konfiguration
 firebase.initializeApp({
     apiKey: "AIzaSyB10Cg21fLzUlaKkNWsJlhln3RNcSRY2yc",
     authDomain: "scheunentor-zum-olymp.firebaseapp.com",
@@ -15,17 +16,28 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 
-// Benachrichtigungen im Hintergrund empfangen
+// Hintergrund-Benachrichtigungen (wenn App geschlossen ist)
 messaging.onBackgroundMessage((payload) => {
-    console.log('📬 Hintergrund-Benachrichtigung:', payload);
+    console.log('[SW] Hintergrund-Benachrichtigung empfangen:', payload);
     
-    const notificationTitle = payload.notification.title;
+    const notificationTitle = payload.notification.title || 'Neuer Spieler geteilt';
     const notificationOptions = {
-        body: payload.notification.body,
-        icon: payload.notification.icon || 'https://via.placeholder.com/128?text=⚽',
-        badge: 'https://via.placeholder.com/96?text=⚽',
-        data: payload.data
+        body: payload.notification.body || 'Jemand hat einen Spieler mit dir geteilt!',
+        icon: payload.notification.icon || 'https://via.placeholder.com/128?text=SZO',
+        badge: 'https://via.placeholder.com/96?text=SZO',
+        tag: 'shared-player',
+        requireInteraction: true
     };
     
-    self.registration.showNotification(notificationTitle, notificationOptions);
+    return self.registration.showNotification(notificationTitle, notificationOptions);
+});
+
+// Benachrichtigung angeklickt
+self.addEventListener('notificationclick', (event) => {
+    console.log('[SW] Benachrichtigung angeklickt');
+    event.notification.close();
+    
+    event.waitUntil(
+        clients.openWindow('/')
+    );
 });
