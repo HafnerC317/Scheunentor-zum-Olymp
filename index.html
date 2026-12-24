@@ -1320,7 +1320,7 @@
                     
                     if (isFootballer) {
                         validPlayers.push(candidate);
-                        if (validPlayers.length >= 8) break; // Max 8 Ergebnisse
+                        if (validPlayers.length >= 8) break;
                     }
                 } catch (err) {
                     console.error('Kategorie-Check Fehler:', err);
@@ -1465,41 +1465,51 @@
             const container = document.getElementById('honorsDisplay');
             container.innerHTML = '';
             
+            // Falls achievements ein String ist (aus LocalStorage), in Array umwandeln
+            if (typeof achievements === 'string') {
+                achievements = achievements.split('\n').filter(a => a.trim().length > 0);
+            }
+            
+            if (!achievements || achievements.length === 0) {
+                container.innerHTML = '<div style="color:#999;padding:10px;text-align:center;">Keine Titel & Auszeichnungen gefunden</div>';
+                return;
+            }
+            
             // Kategorisierung und Sortierung
             const categories = {
                 worldcup: { 
                     priority: 1, 
-                    keywords: ['weltmeister', 'world cup', 'wm-titel'], 
+                    keywords: ['weltmeister', 'world cup', 'wm-titel', 'wm sieger', 'wm gewinner'], 
                     icon: '🏆' 
                 },
                 continental: { 
                     priority: 2, 
-                    keywords: ['europameister', 'copa américa', 'copa america', 'em-titel', 'afrikameister'], 
+                    keywords: ['europameister', 'copa américa', 'copa america', 'em-titel', 'em sieger', 'afrikameister', 'continental'], 
                     icon: '🏆' 
                 },
                 championsleague: { 
                     priority: 3, 
-                    keywords: ['champions league', 'uefa champions', 'europapokal'], 
+                    keywords: ['champions league', 'uefa champions', 'europapokal', 'cl-sieger'], 
                     icon: '🏆' 
                 },
                 ballondor: { 
                     priority: 4, 
-                    keywords: ['ballon d\'or', 'weltfußballer', 'fifa world player'], 
+                    keywords: ['ballon d\'or', 'ballon dor', 'weltfußballer', 'fifa world player', 'the best'], 
                     icon: '⚽' 
                 },
                 league: { 
                     priority: 5, 
-                    keywords: ['meister', 'meisterschaft', 'champion'], 
+                    keywords: ['meister', 'meisterschaft', 'champion', 'liga', 'bundesliga', 'primera división', 'serie a'], 
                     icon: '🥇' 
                 },
                 cup: { 
                     priority: 6, 
-                    keywords: ['pokal', 'cup', 'supercup'], 
+                    keywords: ['pokal', 'cup', 'supercup', 'fa cup', 'copa del rey'], 
                     icon: '🏆' 
                 },
                 topscorer: {
                     priority: 7,
-                    keywords: ['torschützenkönig', 'top scorer', 'golden boot'],
+                    keywords: ['torschützenkönig', 'top scorer', 'golden boot', 'pichichi'],
                     icon: '👟'
                 },
                 other: { 
@@ -1520,7 +1530,7 @@
             }).sort((a, b) => a.priority - b.priority);
             
             sorted.forEach(({ text, icon }) => {
-                // Zahl am Anfang extrahieren (z.B. "3× Weltmeister")
+                // Zahl am Anfang extrahieren (z.B. "3× Weltmeister" oder "5-mal Meister")
                 const countMatch = text.match(/^(\d+)[\s×x\-]*(?:mal|malig|fach)?/i);
                 const count = countMatch ? countMatch[1] : null;
                 
@@ -1659,7 +1669,6 @@
                 this.classList.add('active');
                 document.getElementById(this.dataset.tab).classList.add('active');
                 
-                // Bei Olymp-Tab: Ranking anzeigen
                 if (this.dataset.tab === 'olymp') {
                     renderOlymp();
                 }
@@ -1861,7 +1870,6 @@
             document.getElementById('playerModal').classList.remove('active');
         });
 
-        // Modal schließen bei Klick außerhalb
         document.getElementById('playerModal').addEventListener('click', function(e) {
             if (e.target === this) {
                 this.classList.remove('active');
@@ -2150,11 +2158,11 @@
         }
 
         function getTierColor(rating) {
-            if (rating >= 95) return '#8B5CF6'; // Elite - Lila
-            if (rating >= 90) return '#D4AF37'; // Gold
-            if (rating >= 85) return '#C0C0C0'; // Silber
-            if (rating >= 80) return '#CD7F32'; // Bronze
-            return '#003B7A'; // Champions League - Blau
+            if (rating >= 95) return '#8B5CF6';
+            if (rating >= 90) return '#D4AF37';
+            if (rating >= 85) return '#C0C0C0';
+            if (rating >= 80) return '#CD7F32';
+            return '#003B7A';
         }
 
         // ==================== EDIT & DELETE ====================
@@ -2162,7 +2170,6 @@
             const player = players.find(p => p.id === id);
             if (!player) return;
 
-            // Formular füllen
             document.getElementById('editPlayerId').value = player.id;
             document.getElementById('playerName').value = player.name;
             document.getElementById('playerImage').value = player.image;
@@ -2170,29 +2177,31 @@
             document.getElementById('playerRating').value = player.rating;
             document.getElementById('playerWikiLink').value = player.wikiLink || '';
             
-            // Alternative Positionen setzen
             selectedAltPositions = player.altPositions ? [...player.altPositions] : [];
             renderAltPositionsGrid();
             renderAltPositionsDisplay();
             
-            // Erfolge anzeigen
-            if (player.honors) {
+            // Erfolge anzeigen - KORRIGIERT
+            if (player.honors && player.honors.trim().length > 0) {
                 document.getElementById('honorsContainer').style.display = 'block';
                 const achievements = player.honors.split('\n').filter(a => a.trim().length > 0);
-                renderHonors(achievements);
+                if (achievements.length > 0) {
+                    renderHonors(achievements);
+                } else {
+                    document.getElementById('honorsContainer').style.display = 'none';
+                }
+            } else {
+                document.getElementById('honorsContainer').style.display = 'none';
             }
             
-            // Submit Button Text ändern
             document.getElementById('submitBtn').textContent = 'Spieler aktualisieren';
 
-            // Zu Bewertungs-Tab wechseln
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             document.querySelector('.tab[data-tab="ratings"]').classList.add('active');
             document.getElementById('ratings').classList.add('active');
 
-            // Zum Formular scrollen
-            document.getElementById('playerForm').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('playerForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
 
         window.deletePlayer = function(id) {
@@ -2201,11 +2210,9 @@
             
             if (!confirm(`Spieler "${player.name}" wirklich löschen?\n\nDies entfernt ihn auch aus allen Aufstellungen!`)) return;
 
-            // Aus players entfernen
             players = players.filter(p => p.id !== id);
             localStorage.setItem('players', JSON.stringify(players));
 
-            // Aus aktueller Aufstellung entfernen
             Object.keys(currentSquad.players).forEach(slotId => {
                 if (currentSquad.players[slotId] === id) {
                     delete currentSquad.players[slotId];
@@ -2213,11 +2220,9 @@
             });
             localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
 
-            // Aus Bank entfernen
             benchPlayers = benchPlayers.filter(bId => bId !== id);
             localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
 
-            // Views aktualisieren
             renderOlymp();
             renderPositionView(document.querySelector('.position-filter.active')?.dataset.filter || 'goalkeeper');
             renderFormation();
@@ -2253,7 +2258,6 @@
             console.log('✅ App bereit!');
         }
 
-        // App starten
         init();
     </script>
 </body>
