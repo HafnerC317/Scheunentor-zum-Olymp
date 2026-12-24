@@ -28,6 +28,193 @@
             padding: 20px;
         }
 
+        /* ==================== LOGIN SCREEN ==================== */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1410 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+
+        .login-screen.hidden {
+            display: none;
+        }
+
+        .login-container {
+            background: rgba(26, 20, 16, 0.95);
+            border: 3px solid #D4AF37;
+            border-radius: 20px;
+            padding: 50px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 50px rgba(212, 175, 55, 0.3);
+        }
+
+        .login-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid #D4AF37;
+            margin-bottom: 20px;
+        }
+
+        .login-title {
+            color: #D4AF37;
+            font-size: 2.2em;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .login-subtitle {
+            color: #999;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .login-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .login-btn {
+            padding: 20px;
+            border: 3px solid;
+            border-radius: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: rgba(26, 20, 16, 0.8);
+        }
+
+        .login-btn-cilian {
+            border-color: #3B82F6;
+            color: #3B82F6;
+        }
+
+        .login-btn-cilian:hover {
+            background: rgba(59, 130, 246, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .login-btn-jan {
+            border-color: #10B981;
+            color: #10B981;
+        }
+
+        .login-btn-jan:hover {
+            background: rgba(16, 185, 129, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .login-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+
+        /* ==================== USER INFO HEADER ==================== */
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(26, 20, 16, 0.8);
+            border: 2px solid;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .user-info.cilian {
+            border-color: #3B82F6;
+        }
+
+        .user-info.jan {
+            border-color: #10B981;
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            border: 3px solid;
+        }
+
+        .user-info.cilian .user-avatar {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #3B82F6;
+            color: #3B82F6;
+        }
+
+        .user-info.jan .user-avatar {
+            background: rgba(16, 185, 129, 0.3);
+            border-color: #10B981;
+            color: #10B981;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .user-info.cilian .user-name {
+            color: #3B82F6;
+        }
+
+        .user-info.jan .user-name {
+            color: #10B981;
+        }
+
+        .user-stats {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: rgba(220, 53, 69, 0.8);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        .logout-btn:hover {
+            background: rgba(220, 53, 69, 1);
+            transform: scale(1.05);
+        }
+
         header {
             background: rgba(212, 175, 55, 0.1);
             backdrop-filter: blur(10px);
@@ -989,11 +1176,48 @@
             .squad-actions {
                 flex-direction: column;
             }
+
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            .login-title {
+                font-size: 1.8em;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
+    <!-- LOGIN SCREEN -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-container">
+            <img src="https://i.imgur.com/vCwczZs.png" alt="Logo" class="login-logo">
+            <h1 class="login-title">Scheunentor zum Olymp</h1>
+            <p class="login-subtitle">Wähle deinen Account</p>
+            <div class="login-buttons">
+                <button class="login-btn login-btn-cilian" onclick="login('cilian')">
+                    <div class="login-avatar">👤</div>
+                    <span>Cilian</span>
+                </button>
+                <button class="login-btn login-btn-jan" onclick="login('jan')">
+                    <div class="login-avatar">👤</div>
+                    <span>Jan</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainApp" style="display: none;">
+        <!-- USER INFO -->
+        <div class="user-info" id="userInfo">
+            <div class="user-avatar">👤</div>
+            <div class="user-details">
+                <div class="user-name" id="userName"></div>
+                <div class="user-stats" id="userStats"></div>
+            </div>
+            <button class="logout-btn" onclick="logout()">🚪 Abmelden</button>
+        </div>
+
         <header>
             <img src="https://i.imgur.com/vCwczZs.png" alt="Logo" class="logo">
             <h1>Scheunentor zum Olymp</h1>
@@ -1143,14 +1367,78 @@
     <script>
         console.log('🚀 Scheunentor zum Olymp - App startet...');
 
+        // ==================== USER SYSTEM ====================
+        let currentUser = localStorage.getItem('currentUser') || null;
+        
         // ==================== GLOBALS ====================
         let players = JSON.parse(localStorage.getItem('players') || '[]');
-        let currentSquad = JSON.parse(localStorage.getItem('currentSquad') || '{"formation":"4-4-2","players":{}}');
-        let savedSquads = JSON.parse(localStorage.getItem('savedSquads') || '[]');
-        let benchPlayers = JSON.parse(localStorage.getItem('benchPlayers') || '[]');
+        let currentSquad = {};
+        let savedSquads = [];
+        let benchPlayers = [];
         let selectedAltPositions = [];
         let currentModalSlotId = null;
         let currentModalPosition = null;
+
+        // ==================== LOGIN/LOGOUT ====================
+        window.login = function(username) {
+            currentUser = username;
+            localStorage.setItem('currentUser', username);
+            loadUserData();
+            showMainApp();
+        };
+
+        window.logout = function() {
+            if (!confirm('Wirklich abmelden?')) return;
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainApp').style.display = 'none';
+        };
+
+        function showMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').style.display = 'block';
+            updateUserInfo();
+            init();
+        }
+
+        function loadUserData() {
+            const userKey = `${currentUser}_squad`;
+            const savedKey = `${currentUser}_savedSquads`;
+            const benchKey = `${currentUser}_bench`;
+            
+            currentSquad = JSON.parse(localStorage.getItem(userKey) || '{"formation":"4-4-2","players":{}}');
+            savedSquads = JSON.parse(localStorage.getItem(savedKey) || '[]');
+            benchPlayers = JSON.parse(localStorage.getItem(benchKey) || '[]');
+        }
+
+        function saveUserData() {
+            const userKey = `${currentUser}_squad`;
+            const savedKey = `${currentUser}_savedSquads`;
+            const benchKey = `${currentUser}_bench`;
+            
+            localStorage.setItem(userKey, JSON.stringify(currentSquad));
+            localStorage.setItem(savedKey, JSON.stringify(savedSquads));
+            localStorage.setItem(benchKey, JSON.stringify(benchPlayers));
+        }
+
+        function updateUserInfo() {
+            const userInfo = document.getElementById('userInfo');
+            const userName = document.getElementById('userName');
+            const userStats = document.getElementById('userStats');
+            
+            if (currentUser === 'cilian') {
+                userInfo.className = 'user-info cilian';
+                userName.textContent = 'Cilian';
+            } else {
+                userInfo.className = 'user-info jan';
+                userName.textContent = 'Jan';
+            }
+            
+            const squadCount = Object.keys(currentSquad.players).length;
+            const savedCount = savedSquads.length;
+            userStats.textContent = `${squadCount} Spieler in Aufstellung · ${savedCount} gespeicherte Aufstellungen`;
+        }
 
         // ==================== FORMATIONEN ====================
         const formations = {
@@ -1240,7 +1528,6 @@
 
         async function searchWikipedia(query) {
             try {
-                // Drei parallele Suchen für bessere Ergebnisse
                 const searches = [
                     `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=10&namespace=0&format=json&origin=*`,
                     `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballspieler')}&limit=10&namespace=0&format=json&origin=*`,
@@ -1250,7 +1537,6 @@
                 const responses = await Promise.all(searches.map(url => fetch(url)));
                 const allData = await Promise.all(responses.map(r => r.json()));
                 
-                // Alle Kandidaten sammeln (Duplikate vermeiden)
                 const allCandidates = new Map();
                 allData.forEach(data => {
                     data[1].forEach((name, index) => {
@@ -1270,7 +1556,6 @@
                     return;
                 }
                 
-                // Nur Fußballer validieren
                 const validPlayers = await validateFootballers(Array.from(allCandidates.values()));
                 
                 if (validPlayers.length === 0) {
@@ -1278,10 +1563,7 @@
                     return;
                 }
                 
-                // Bilder laden
                 await loadPlayerImages(validPlayers);
-                
-                // Anzeigen
                 showWikipediaSuggestions(validPlayers);
                 
             } catch (error) {
@@ -1310,7 +1592,6 @@
                     const categories = pages[pageId].categories || [];
                     const categoryStrings = categories.map(c => c.title.toLowerCase());
                     
-                    // Prüfe ob es ein Fußballspieler ist
                     const isFootballer = categoryStrings.some(cat => 
                         cat.includes('fußballspieler') || 
                         cat.includes('fußballnationalspieler') ||
@@ -1381,7 +1662,6 @@
             document.getElementById('playerImage').value = player.imageUrl || '';
             hideAutocomplete();
             
-            // Lade vollständige Details aus Wikipedia
             try {
                 const title = player.url.split('/wiki/')[1];
                 const contentUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${title}&prop=revisions&rvprop=content&format=json&origin=*`;
@@ -1391,13 +1671,9 @@
                 const pageId = Object.keys(pages)[0];
                 const content = pages[pageId].revisions[0]['*'];
                 
-                // Position extrahieren
                 extractPosition(content);
-                
-                // Erfolge extrahieren
                 extractHonors(content);
                 
-                // Focus auf Rating setzen
                 document.getElementById('playerRating').focus();
             } catch (err) {
                 console.error('Detail-Laden Fehler:', err);
@@ -1414,7 +1690,6 @@
                 .replace(/{{[^}]+}}/g, '')
                 .toLowerCase();
             
-            // Mapping deutscher Positionsbegriffe
             const positionMapping = {
                 'torwart': 'TW', 'torhüter': 'TW', 'keeper': 'TW',
                 'innenverteidiger': 'IV', 'abwehr': 'IV', 'libero': 'IV',
@@ -1465,7 +1740,6 @@
             const container = document.getElementById('honorsDisplay');
             container.innerHTML = '';
             
-            // Falls achievements ein String ist (aus LocalStorage), in Array umwandeln
             if (typeof achievements === 'string') {
                 achievements = achievements.split('\n').filter(a => a.trim().length > 0);
             }
@@ -1475,7 +1749,6 @@
                 return;
             }
             
-            // Kategorisierung und Sortierung
             const categories = {
                 worldcup: { 
                     priority: 1, 
@@ -1530,7 +1803,6 @@
             }).sort((a, b) => a.priority - b.priority);
             
             sorted.forEach(({ text, icon }) => {
-                // Zahl am Anfang extrahieren (z.B. "3× Weltmeister" oder "5-mal Meister")
                 const countMatch = text.match(/^(\d+)[\s×x\-]*(?:mal|malig|fach)?/i);
                 const count = countMatch ? countMatch[1] : null;
                 
@@ -1646,7 +1918,6 @@
 
             localStorage.setItem('players', JSON.stringify(players));
             
-            // Form zurücksetzen
             this.reset();
             document.getElementById('editPlayerId').value = '';
             document.getElementById('playerWikiLink').value = '';
@@ -1656,7 +1927,6 @@
             renderAltPositionsGrid();
             renderAltPositionsDisplay();
             
-            // Views aktualisieren
             renderOlymp();
             renderPositionView(document.querySelector('.position-filter.active')?.dataset.filter || 'goalkeeper');
         });
@@ -1761,7 +2031,7 @@
             }
             currentSquad.formation = this.value;
             currentSquad.players = {};
-            localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
+            saveUserData();
             renderFormation();
         });
 
@@ -1854,16 +2124,18 @@
 
         function assignPlayer(slotId, playerId) {
             currentSquad.players[slotId] = playerId;
-            localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
+            saveUserData();
             document.getElementById('playerModal').classList.remove('active');
             renderFormation();
+            updateUserInfo();
         }
 
         window.removeFromSlot = function(slotId) {
             if (!confirm('Spieler aus Aufstellung entfernen?')) return;
             delete currentSquad.players[slotId];
-            localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
+            saveUserData();
             renderFormation();
+            updateUserInfo();
         };
 
         document.getElementById('modalClose').addEventListener('click', () => {
@@ -1960,7 +2232,7 @@
 
         function assignToBench(benchIndex, playerId) {
             benchPlayers[benchIndex] = playerId;
-            localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
+            saveUserData();
             document.getElementById('playerModal').classList.remove('active');
             renderBench();
         }
@@ -1968,7 +2240,7 @@
         window.removeFromBench = function(benchIndex) {
             if (!confirm('Spieler von Bank entfernen?')) return;
             benchPlayers.splice(benchIndex, 1);
-            localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
+            saveUserData();
             renderBench();
         };
 
@@ -1994,9 +2266,10 @@
                 timestamp: new Date().toLocaleString('de-DE')
             });
 
-            localStorage.setItem('savedSquads', JSON.stringify(savedSquads));
+            saveUserData();
             document.getElementById('squadName').value = '';
             renderSavedSquads();
+            updateUserInfo();
             alert('✅ Aufstellung "' + name + '" gespeichert!');
         });
 
@@ -2010,10 +2283,10 @@
             
             currentSquad = { formation: currentSquad.formation, players: {} };
             benchPlayers = [];
-            localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
-            localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
+            saveUserData();
             renderFormation();
             renderBench();
+            updateUserInfo();
             alert('✅ Aufstellung geleert!');
         });
 
@@ -2061,12 +2334,12 @@
             currentSquad = { formation: squad.formation, players: {...squad.players} };
             benchPlayers = [...squad.bench];
 
-            localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
-            localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
+            saveUserData();
 
             document.getElementById('formationSelect').value = squad.formation;
             renderFormation();
             renderBench();
+            updateUserInfo();
             alert('✅ Aufstellung "' + squad.name + '" geladen!');
         };
 
@@ -2077,8 +2350,9 @@
             if (!confirm('Aufstellung "' + squad.name + '" wirklich löschen?')) return;
             
             savedSquads = savedSquads.filter(s => s.id !== id);
-            localStorage.setItem('savedSquads', JSON.stringify(savedSquads));
+            saveUserData();
             renderSavedSquads();
+            updateUserInfo();
             alert('✅ Aufstellung gelöscht!');
         };
 
@@ -2181,7 +2455,6 @@
             renderAltPositionsGrid();
             renderAltPositionsDisplay();
             
-            // Erfolge anzeigen - KORRIGIERT
             if (player.honors && player.honors.trim().length > 0) {
                 document.getElementById('honorsContainer').style.display = 'block';
                 const achievements = player.honors.split('\n').filter(a => a.trim().length > 0);
@@ -2218,15 +2491,14 @@
                     delete currentSquad.players[slotId];
                 }
             });
-            localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
-
             benchPlayers = benchPlayers.filter(bId => bId !== id);
-            localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
+            saveUserData();
 
             renderOlymp();
             renderPositionView(document.querySelector('.position-filter.active')?.dataset.filter || 'goalkeeper');
             renderFormation();
             renderBench();
+            updateUserInfo();
             
             alert('✅ Spieler gelöscht!');
         };
@@ -2244,7 +2516,7 @@
         function init() {
             console.log('🔄 Initialisiere App...');
             console.log('📊 Spieler geladen:', players.length);
-            console.log('🏆 Gespeicherte Aufstellungen:', savedSquads.length);
+            console.log('👤 Aktueller Benutzer:', currentUser);
             
             renderFormation();
             renderBench();
@@ -2258,7 +2530,11 @@
             console.log('✅ App bereit!');
         }
 
-        init();
+        // App starten
+        if (currentUser) {
+            loadUserData();
+            showMainApp();
+        }
     </script>
 </body>
 </html>
