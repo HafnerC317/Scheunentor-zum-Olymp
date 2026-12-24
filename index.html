@@ -138,85 +138,6 @@
             color: #fff;
         }
 
-        /* AUTOCOMPLETE STYLES */
-        .autocomplete-dropdown {
-            position: absolute;
-            top: 100%;
-            left: 0;
-            right: 0;
-            background: rgba(20, 20, 30, 0.98);
-            border: 2px solid #D4AF37;
-            border-radius: 8px;
-            max-height: 400px;
-            overflow-y: auto;
-            z-index: 1000;
-            margin-top: 5px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-            display: none;
-        }
-
-        .autocomplete-dropdown.active {
-            display: block;
-        }
-
-        .autocomplete-item {
-            padding: 15px;
-            cursor: pointer;
-            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            transition: all 0.2s;
-        }
-
-        .autocomplete-item:hover {
-            background: rgba(212, 175, 55, 0.3);
-        }
-
-        .autocomplete-item:last-child {
-            border-bottom: none;
-        }
-
-        .autocomplete-item img {
-            width: 60px;
-            height: 60px;
-            border-radius: 8px;
-            object-fit: cover;
-            border: 2px solid #D4AF37;
-            background: rgba(26, 20, 16, 0.8);
-        }
-
-        .autocomplete-item-info {
-            flex: 1;
-        }
-
-        .autocomplete-item-name {
-            font-weight: bold;
-            color: #D4AF37;
-            font-size: 1.15em;
-            margin-bottom: 5px;
-        }
-
-        .autocomplete-item-description {
-            font-size: 0.9em;
-            color: #aaa;
-            line-height: 1.4;
-        }
-
-        .autocomplete-loading {
-            padding: 15px;
-            text-align: center;
-            color: #D4AF37;
-            font-weight: bold;
-        }
-
-        .autocomplete-empty {
-            padding: 15px;
-            text-align: center;
-            color: #888;
-            font-size: 0.9em;
-        }
-
         .btn {
             padding: 12px 30px;
             background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
@@ -856,13 +777,6 @@
             color: #D4AF37;
             font-weight: bold;
             min-width: 150px;
-            cursor: pointer;
-            text-decoration: underline;
-            transition: color 0.3s;
-        }
-
-        .player-list-name:hover {
-            color: #F4D03F;
         }
 
         .player-list-position {
@@ -951,7 +865,7 @@
     <div class="container">
         <header>
             <img src="https://i.imgur.com/vCwczZs.png" alt="Logo" class="logo">
-            <h1>⚽ Scheunentor zum Olymp</h1>
+            <h1>Scheunentor zum Olymp</h1>
         </header>
 
         <div class="tabs">
@@ -964,13 +878,10 @@
         <div class="tab-content active" id="ratings">
             <form id="playerForm">
                 <input type="hidden" id="editPlayerId">
-                <input type="hidden" id="playerWikiLink">
-                <input type="hidden" id="playerTransfermarktId">
                 
                 <div class="form-group">
-                    <label for="playerName">Spielername * (Transfermarkt-Suche)</label>
-                    <input type="text" id="playerName" required placeholder="z.B. Lionel Messi" autocomplete="off">
-                    <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+                    <label for="playerName">Spielername *</label>
+                    <input type="text" id="playerName" required placeholder="z.B. Lionel Messi">
                 </div>
 
                 <div class="form-group">
@@ -1079,7 +990,7 @@
             </div>
 
             <div class="bench-container">
-                <button class="bench-toggle" id="benchToggle">🪑 Ersatzbank aufklappen</button>
+                <button class="bench-toggle" id="benchToggle">Ersatzbank aufklappen</button>
                 <div class="bench-slots" id="benchSlots"></div>
             </div>
 
@@ -1099,11 +1010,11 @@
 
         <!-- TAB: Der Olymp -->
         <div class="tab-content" id="olymp">
-            <h2 style="color: #D4AF37; text-align: center; margin-bottom: 30px;">🏛️ Die Götter des Fußballs</h2>
+            <h2 style="color: #D4AF37; text-align: center; margin-bottom: 30px;">Die Götter des Fußballs</h2>
             
             <div class="olymp-tabs">
                 <div class="olymp-tab active" data-olymp="ranking">📊 Ranking</div>
-                <div class="olymp-tab" data-olymp="position">⚽ Nach Position</div>
+                <div class="olymp-tab" data-olymp="position">Nach Position</div>
             </div>
 
             <div id="olymp-ranking" class="olymp-content active">
@@ -1112,10 +1023,10 @@
 
             <div id="olymp-position" class="olymp-content" style="display: none;">
                 <div class="position-filters">
-                    <div class="position-filter active" data-filter="goalkeeper">🧤 Torhüter</div>
-                    <div class="position-filter" data-filter="defender">🛡️ Verteidiger</div>
-                    <div class="position-filter" data-filter="midfielder">⚙️ Mittelfeld</div>
-                    <div class="position-filter" data-filter="forward">⚡ Angriff</div>
+                    <div class="position-filter active" data-filter="goalkeeper">Torhüter</div>
+                    <div class="position-filter" data-filter="defender">Verteidiger</div>
+                    <div class="position-filter" data-filter="midfielder">Mittelfeld</div>
+                    <div class="position-filter" data-filter="forward">Angriff</div>
                 </div>
                 <div id="positionDisplay"></div>
             </div>
@@ -1134,284 +1045,6 @@
     </div>
 
     <script>
-        // ========== TRANSFERMARKT AUTOCOMPLETE (KORRIGIERT NACH OFFIZIELLER API-DOKU) ==========
-        let autocompleteTimeout;
-        let currentAutocompleteRequest = null;
-
-        document.getElementById('playerName').addEventListener('input', function(e) {
-            const query = e.target.value.trim();
-            
-            clearTimeout(autocompleteTimeout);
-            
-            if (query.length < 3) {
-                hideAutocomplete();
-                return;
-            }
-            
-            showAutocompleteLoading();
-            
-            autocompleteTimeout = setTimeout(() => {
-                searchTransfermarkt(query);
-            }, 500);
-        });
-
-        document.addEventListener('click', function(e) {
-            if (!e.target.closest('.form-group')) {
-                hideAutocomplete();
-            }
-        });
-
-        async function searchTransfermarkt(query) {
-            try {
-                if (currentAutocompleteRequest) {
-                    currentAutocompleteRequest.abort();
-                }
-                
-                currentAutocompleteRequest = new AbortController();
-                
-                // 🔥 KORRIGIERT: Laut API-Doku ist das Endpoint /players/search/{player_name}
-                const searchUrl = `https://transfermarkt-api.fly.dev/players/search/${encodeURIComponent(query)}`;
-                
-                console.log('🔍 Transfermarkt-Suche:', query);
-                console.log('📡 URL:', searchUrl);
-                
-                const response = await fetch(searchUrl, {
-                    signal: currentAutocompleteRequest.signal,
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                });
-                
-                if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-                }
-                
-                const data = await response.json();
-                console.log('✅ Transfermarkt Response:', data);
-                console.log('📋 Response Type:', typeof data, Array.isArray(data));
-                
-                // 🔥 FIX: Das Response-Format prüfen (kann Array ODER Object mit "results" sein)
-                let playerList = [];
-                
-                if (Array.isArray(data)) {
-                    playerList = data;
-                } else if (data && data.results && Array.isArray(data.results)) {
-                    playerList = data.results;
-                } else if (data && data.players && Array.isArray(data.players)) {
-                    playerList = data.players;
-                }
-                
-                console.log('📋 Gefundene Spieler:', playerList.length);
-                
-                if (playerList.length > 0) {
-                    showTransfermarktSuggestions(playerList);
-                } else {
-                    showAutocompleteMessage(`💡 Keine Transfermarkt-Einträge für "${query}" gefunden.`);
-                }
-                
-            } catch (error) {
-                if (error.name === 'AbortError') {
-                    return;
-                }
-                console.error('❌ Transfermarkt Error:', error);
-                showAutocompleteMessage(`⚠️ Fehler bei der Transfermarkt-Suche: ${error.message}`);
-            }
-        }
-
-        function showTransfermarktSuggestions(players) {
-            const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.innerHTML = '';
-            
-            console.log('📋 Zeige Spieler:', players);
-            
-            if (!players || players.length === 0) {
-                showAutocompleteMessage('💡 Keine Spieler gefunden.');
-                return;
-            }
-            
-            players.slice(0, 8).forEach(player => {
-                const div = document.createElement('div');
-                div.className = 'autocomplete-item';
-                
-                const imageUrl = player.imageUrl || player.image || 'https://via.placeholder.com/60?text=TM';
-                const position = player.position || 'Unbekannt';
-                const club = player.club?.name || player.clubName || 'Vereinslos';
-                const marketValue = player.marketValue || player.value || 'N/A';
-                
-                div.innerHTML = `
-                    <img src="${imageUrl}" alt="${player.name}" onerror="this.src='https://via.placeholder.com/60?text=TM'">
-                    <div class="autocomplete-item-info">
-                        <div class="autocomplete-item-name">${player.name}</div>
-                        <div class="autocomplete-item-description">
-                            ${position} • ${club} • ${marketValue}
-                        </div>
-                    </div>
-                `;
-                
-                div.addEventListener('click', async () => {
-                    await selectPlayerFromTransfermarkt(player);
-                });
-                
-                dropdown.appendChild(div);
-            });
-            
-            dropdown.classList.add('active');
-        }
-
-        async function selectPlayerFromTransfermarkt(player) {
-            console.log('✅ Spieler ausgewählt:', player);
-            
-            document.getElementById('playerName').value = player.name;
-            document.getElementById('playerTransfermarktId').value = player.id;
-            
-            // Link zum Transfermarkt-Profil
-            const profileUrl = `https://www.transfermarkt.de${player.id}`;
-            document.getElementById('playerWikiLink').value = profileUrl;
-            
-            // Bild setzen
-            if (player.imageUrl || player.image) {
-                document.getElementById('playerImage').value = player.imageUrl || player.image;
-            }
-            
-            // 🔥 DETAILLIERTE POSITIONS-DATEN HOLEN
-            try {
-                // Die ID ist bereits der vollständige Pfad (z.B. "/messi/profil/28003")
-                const detailUrl = `https://transfermarkt-api.fly.dev/players${player.id}/profile`;
-                
-                console.log('🔍 Lade Details von:', detailUrl);
-                
-                const response = await fetch(detailUrl, {
-                    headers: {
-                        'Accept': 'application/json'
-                    }
-                });
-                
-                if (response.ok) {
-                    const details = await response.json();
-                    console.log('✅ Details geladen:', details);
-                    
-                    // 🎯 HAUPTPOSITION
-                    if (details.position) {
-                        const mainPosition = convertTransfermarktPosition(details.position);
-                        if (mainPosition) {
-                            document.getElementById('playerPosition').value = mainPosition;
-                            console.log('✅ Hauptposition gesetzt:', mainPosition);
-                        }
-                    }
-                    
-                    // 🎯 ALTERNATIVE POSITIONEN
-                    selectedAltPositions = [];
-                    if (details.secondPositions && Array.isArray(details.secondPositions)) {
-                        details.secondPositions.forEach(pos => {
-                            const converted = convertTransfermarktPosition(pos);
-                            if (converted && converted !== document.getElementById('playerPosition').value) {
-                                selectedAltPositions.push(converted);
-                            }
-                        });
-                        
-                        console.log('✅ Alternative Positionen:', selectedAltPositions);
-                        
-                        document.querySelectorAll('#altPositionButtons .position-filter').forEach(btn => {
-                            if (selectedAltPositions.includes(btn.dataset.pos)) {
-                                btn.classList.add('active');
-                            } else {
-                                btn.classList.remove('active');
-                            }
-                        });
-                        
-                        renderAltPositions();
-                    }
-                } else {
-                    console.warn('⚠️ Details konnten nicht geladen werden, nutze Basis-Daten');
-                    // Fallback: Nutze die Position aus der Suche
-                    if (player.position) {
-                        const mainPosition = convertTransfermarktPosition(player.position);
-                        if (mainPosition) {
-                            document.getElementById('playerPosition').value = mainPosition;
-                        }
-                    }
-                }
-                
-            } catch (error) {
-                console.error('❌ Fehler beim Laden der Details:', error);
-                // Fallback: Nutze die Position aus der Suche
-                if (player.position) {
-                    const mainPosition = convertTransfermarktPosition(player.position);
-                    if (mainPosition) {
-                        document.getElementById('playerPosition').value = mainPosition;
-                    }
-                }
-            }
-            
-            hideAutocomplete();
-            document.getElementById('playerRating').focus();
-        }
-
-        function convertTransfermarktPosition(tmPosition) {
-            const positionMap = {
-                'Torwart': 'TW',
-                'Goalkeeper': 'TW',
-                'Linksverteidiger': 'LV',
-                'Left-Back': 'LV',
-                'Rechtsverteidiger': 'RV',
-                'Right-Back': 'RV',
-                'Innenverteidiger': 'IV',
-                'Centre-Back': 'IV',
-                'Libero': 'IV',
-                'Defensives Mittelfeld': 'ZDM',
-                'Defensive Midfield': 'ZDM',
-                'Zentrales Mittelfeld': 'ZM',
-                'Central Midfield': 'ZM',
-                'Offensives Mittelfeld': 'ZOM',
-                'Attacking Midfield': 'ZOM',
-                'Linkes Mittelfeld': 'LM',
-                'Left Midfield': 'LM',
-                'Rechtes Mittelfeld': 'RM',
-                'Right Midfield': 'RM',
-                'Linksaußen': 'LF',
-                'Left Winger': 'LF',
-                'Rechtsaußen': 'RF',
-                'Right Winger': 'RF',
-                'Mittelstürmer': 'ST',
-                'Centre-Forward': 'ST',
-                'Sturm': 'ST',
-                'Striker': 'ST',
-                'Hängende Spitze': 'ZOM',
-                'Second Striker': 'ZOM'
-            };
-            
-            if (positionMap[tmPosition]) {
-                return positionMap[tmPosition];
-            }
-            
-            for (const [key, value] of Object.entries(positionMap)) {
-                if (tmPosition.includes(key) || key.includes(tmPosition)) {
-                    return value;
-                }
-            }
-            
-            console.warn('⚠️ Unbekannte Position:', tmPosition);
-            return '';
-        }
-
-        function showAutocompleteLoading() {
-            const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche auf Transfermarkt...</div>';
-            dropdown.classList.add('active');
-        }
-
-        function showAutocompleteMessage(message) {
-            const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.innerHTML = `<div class="autocomplete-empty">${message}</div>`;
-            dropdown.classList.add('active');
-        }
-
-        function hideAutocomplete() {
-            const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.classList.remove('active');
-            dropdown.innerHTML = '';
-        }
-
         // ========== MIGRATION & INITIALIZATION ==========
         (function migrateOldPlayers() {
             const players = JSON.parse(localStorage.getItem('players') || '[]');
@@ -1419,10 +1052,6 @@
             players.forEach(p => {
                 if (!p.altPositions) {
                     p.altPositions = [];
-                    migrated = true;
-                }
-                if (!p.wikiLink) {
-                    p.wikiLink = '';
                     migrated = true;
                 }
             });
@@ -1676,7 +1305,7 @@
             });
         }
 
-        document.getElementById('playerForm').addEventListener('submit', async function(e) {
+        document.getElementById('playerForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
             const id = document.getElementById('editPlayerId').value;
@@ -1694,16 +1323,13 @@
                 return;
             }
 
-            let wikiLink = document.getElementById('playerWikiLink').value;
-
             const player = {
                 id: id || Date.now().toString(),
                 name,
                 image,
                 position,
                 altPositions: [...selectedAltPositions],
-                rating,
-                wikiLink: wikiLink || ''
+                rating
             };
 
             if (id) {
@@ -1717,8 +1343,6 @@
             
             this.reset();
             document.getElementById('editPlayerId').value = '';
-            document.getElementById('playerWikiLink').value = '';
-            document.getElementById('playerTransfermarktId').value = '';
             selectedAltPositions = [];
             renderAltPositions();
             
@@ -1787,14 +1411,10 @@
                     ? player.altPositions.join(', ') 
                     : 'Keine';
 
-                const wikiLinkHtml = player.wikiLink 
-                    ? `onclick="window.open('${player.wikiLink}', '_blank')"` 
-                    : '';
-
                 item.innerHTML = `
                     <img src="${player.image}" alt="${player.name}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80?text=No+Image'">
                     <div class="player-list-info">
-                        <div class="player-list-name" ${wikiLinkHtml}>${player.name}</div>
+                        <div class="player-list-name">${player.name}</div>
                         <div class="player-list-position">${player.position}</div>
                         <div class="player-list-altpos">Alt: ${altPosText}</div>
                         <div class="player-list-rating" style="color: ${tierColor}">${player.rating}</div>
@@ -1854,14 +1474,10 @@
                         ? player.altPositions.join(', ') 
                         : 'Keine';
 
-                    const wikiLinkHtml = player.wikiLink 
-                        ? `onclick="window.open('${player.wikiLink}', '_blank')"` 
-                        : '';
-
                     item.innerHTML = `
                         <img src="${player.image}" alt="${player.name}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80?text=No+Image'">
                         <div class="player-list-info">
-                            <div class="player-list-name" ${wikiLinkHtml}>${player.name}</div>
+                            <div class="player-list-name">${player.name}</div>
                             <div class="player-list-position">${player.position}</div>
                             <div class="player-list-altpos">Alt: ${altPosText}</div>
                             <div class="player-list-rating" style="color: ${tierColor}">${player.rating}</div>
@@ -1897,7 +1513,6 @@
             document.getElementById('playerImage').value = player.image;
             document.getElementById('playerPosition').value = player.position;
             document.getElementById('playerRating').value = player.rating;
-            document.getElementById('playerWikiLink').value = player.wikiLink || '';
             
             selectedAltPositions = player.altPositions ? [...player.altPositions] : [];
             
@@ -2062,8 +1677,8 @@
         document.getElementById('benchToggle').addEventListener('click', function() {
             document.getElementById('benchSlots').classList.toggle('active');
             this.textContent = document.getElementById('benchSlots').classList.contains('active') 
-                ? '🔽 Ersatzbank einklappen' 
-                : '🪑 Ersatzbank aufklappen';
+                ? 'Ersatzbank einklappen' 
+                : 'Ersatzbank aufklappen';
         });
 
         function renderBench() {
@@ -2256,4 +1871,3 @@
     </script>
 </body>
 </html>
-
