@@ -1019,7 +1019,7 @@
     </div>
 
     <script>
-        // ========== WIKIPEDIA AUTOCOMPLETE (NUR FUßBALLER) ==========
+        // ========== 🔥 100% PRÄZISER WIKIPEDIA-FUSSBALL-FILTER ==========
         let autocompleteTimeout;
         let currentAutocompleteRequest = null;
 
@@ -1054,8 +1054,8 @@
                 
                 currentAutocompleteRequest = new AbortController();
                 
-                // 🔥 NORMALE SUCHE (ohne "Fußballspieler" im Query)
-                const searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=20&namespace=0&format=json&origin=*`;
+                // 🎯 STRATEGIE: Suche nach "NAME Fußballspieler" für beste Ergebnisse
+                const searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballspieler')}&limit=15&namespace=0&format=json&origin=*`;
                 
                 console.log('🔍 Wikipedia-Suche:', query);
                 
@@ -1075,43 +1075,84 @@
                     return;
                 }
                 
-                // 🎯 FILTER: NUR FUßBALLER
-                const footballKeywords = [
-                    'fußball', 'fussball', 'football', 'soccer',
-                    'stürmer', 'mittelfeld', 'verteidiger', 'torwart', 'torhüter',
-                    'striker', 'midfielder', 'defender', 'goalkeeper',
-                    'fifa', 'uefa', 'champions league', 'bundesliga', 'premier league',
-                    'nationalmannschaft', 'verein', 'club', 'fc ', 'bvb', 'fcb',
-                    'spieler', 'fußballspieler', 'trainer', 'coach'
-                ];
+                // 🔥 DETAILLIERTE PRÜFUNG: Hole Kategorien für jeden Treffer
+                const candidates = data[1].map((name, index) => ({
+                    name: name,
+                    description: data[2][index] || '',
+                    url: data[3][index] || ''
+                }));
                 
-                const players = data[1]
-                    .map((name, index) => ({
-                        name: name,
-                        description: (data[2][index] || '').toLowerCase(),
-                        url: data[3][index] || ''
-                    }))
-                    .filter(player => {
-                        // Prüfe, ob die Beschreibung Fußball-Begriffe enthält
-                        return footballKeywords.some(keyword => 
-                            player.description.includes(keyword)
-                        );
-                    });
+                // Prüfe Kategorien parallel
+                const validPlayers = await validateFootballers(candidates);
                 
-                console.log('⚽ Gefilterte Fußballer:', players);
+                console.log('⚽ Validierte Fußballer:', validPlayers);
                 
-                if (players.length === 0) {
+                if (validPlayers.length === 0) {
                     showAutocompleteMessage(`💡 Keine Fußballer für "${query}" gefunden.`);
                     return;
                 }
                 
-                showWikipediaSuggestions(players);
+                showWikipediaSuggestions(validPlayers);
                 
             } catch (error) {
                 if (error.name === 'AbortError') return;
                 console.error('❌ Wikipedia-Fehler:', error);
                 showAutocompleteMessage('⚠️ Fehler bei der Suche');
             }
+        }
+
+        // 🎯 VALIDIERUNG: Prüfe ob Seite wirklich ein Fußballer ist
+        async function validateFootballers(candidates) {
+            const validPlayers = [];
+            
+            // Prüfe max. 10 Kandidaten parallel
+            const checks = candidates.slice(0, 10).map(async (candidate) => {
+                const title = candidate.url.split('/wiki/')[1];
+                if (!title) return null;
+                
+                try {
+                    // Hole Kategorien der Wikipedia-Seite
+                    const catUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${title}&prop=categories&cllimit=100&format=json&origin=*`;
+                    const response = await fetch(catUrl);
+                    const data = await response.json();
+                    
+                    const pages = data.query.pages;
+                    const pageId = Object.keys(pages)[0];
+                    const categories = pages[pageId].categories || [];
+                    
+                    // 🎯 FUSSBALL-KATEGORIEN (alle möglichen Varianten)
+                    const footballCategories = [
+                        'Fußballspieler',
+                        'Fußballnationalspieler',
+                        'Fußballtorwart',
+                        'Fußballtrainer',
+                        'Geboren im',
+                        'Mann',
+                        'Frau'
+                    ];
+                    
+                    const categoryStrings = categories.map(c => c.title);
+                    const isFootballer = categoryStrings.some(cat => 
+                        cat.includes('Fußballspieler') || 
+                        cat.includes('Fußballnationalspieler') ||
+                        cat.includes('Fußballtorwart')
+                    );
+                    
+                    console.log(`${candidate.name}: ${isFootballer ? '✅ Fußballer' : '❌ Kein Fußballer'}`, categoryStrings);
+                    
+                    if (isFootballer) {
+                        return candidate;
+                    }
+                    
+                    return null;
+                } catch (err) {
+                    console.error('Fehler bei Kategorie-Check:', err);
+                    return null;
+                }
+            });
+            
+            const results = await Promise.all(checks);
+            return results.filter(r => r !== null);
         }
 
         function showWikipediaSuggestions(players) {
@@ -1303,7 +1344,7 @@
 
         function showAutocompleteLoading() {
             const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche auf Wikipedia...</div>';
+            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche Fußballer auf Wikipedia...</div>';
             dropdown.classList.add('active');
         }
 
@@ -1319,7 +1360,7 @@
             dropdown.innerHTML = '';
         }
 
-        // ========== REST DES CODES ==========
+        // ========== REST DES CODES (unverändert) ==========
         (function migrateOldPlayers() {
             const players = JSON.parse(localStorage.getItem('players') || '[]');
             let migrated = false;
