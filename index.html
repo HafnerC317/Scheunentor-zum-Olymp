@@ -23,7 +23,7 @@
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1200px;
             margin: 0 auto;
             padding: 20px;
         }
@@ -128,23 +128,11 @@
             box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
         }
 
-        textarea {
-            min-height: 120px;
-            resize: vertical;
-        }
-
         select {
             cursor: pointer;
             background-color: #2a2420;
-            color: #fff;
         }
 
-        select option {
-            background-color: #2a2420;
-            color: #fff;
-        }
-
-        /* 🔥 AUTOCOMPLETE MIT BILDERN */
         .autocomplete-dropdown {
             position: absolute;
             top: 100%;
@@ -190,11 +178,11 @@
             border-radius: 8px;
             border: 2px solid #D4AF37;
             flex-shrink: 0;
-            background: rgba(26, 20, 16, 0.8);
         }
 
         .autocomplete-item-info {
             flex: 1;
+            min-width: 0;
         }
 
         .autocomplete-item-name {
@@ -207,7 +195,9 @@
         .autocomplete-item-description {
             font-size: 0.9em;
             color: #aaa;
-            line-height: 1.4;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .autocomplete-loading {
@@ -224,7 +214,6 @@
             font-size: 0.9em;
         }
 
-        /* 🏆 POKALE FÜR AUSZEICHNUNGEN */
         .honors-display {
             background: rgba(26, 20, 16, 0.6);
             border: 2px solid rgba(212, 175, 55, 0.3);
@@ -248,7 +237,6 @@
         .honor-trophy {
             font-size: 2em;
             flex-shrink: 0;
-            filter: drop-shadow(0 2px 4px rgba(212, 175, 55, 0.5));
         }
 
         .honor-count {
@@ -285,6 +273,10 @@
             box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
         }
 
+        .btn:active {
+            transform: translateY(0);
+        }
+
         .btn-secondary {
             background: rgba(212, 175, 55, 0.2);
             color: #D4AF37;
@@ -296,27 +288,78 @@
             color: #fff;
         }
 
-        .tier-section {
-            margin-bottom: 40px;
+        .alt-positions-container {
+            margin-top: 10px;
         }
 
-        .tier-header {
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 20px;
+        .alt-positions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .alt-position-option {
+            padding: 10px;
+            background: rgba(26, 20, 16, 0.8);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+            color: #D4AF37;
+            cursor: pointer;
             text-align: center;
-            font-size: 1.5em;
             font-weight: bold;
+            transition: all 0.3s;
         }
 
-        .tier-elite { background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%); }
-        .tier-gold { background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%); color: #0a0a0a; }
-        .tier-silver { background: linear-gradient(135deg, #C0C0C0 0%, #E8E8E8 100%); color: #0a0a0a; }
-        .tier-bronze { background: linear-gradient(135deg, #CD7F32 0%, #E69858 100%); }
-        .tier-champions { background: linear-gradient(135deg, #003B7A 0%, #005BAA 100%); }
+        .alt-position-option:hover {
+            border-color: #D4AF37;
+            background: rgba(212, 175, 55, 0.2);
+        }
 
-        .formation-selector {
-            margin-bottom: 20px;
+        .alt-position-option.selected {
+            background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
+            color: #0a0a0a;
+            border-color: #D4AF37;
+        }
+
+        .alt-positions-selected {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .alt-position-tag {
+            background: rgba(212, 175, 55, 0.3);
+            color: #D4AF37;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alt-position-tag-remove {
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .reset-container {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(220, 53, 69, 0.1);
+            border: 2px solid rgba(220, 53, 69, 0.3);
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .reset-warning {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            font-size: 0.9em;
         }
 
         .field {
@@ -325,38 +368,15 @@
             border-radius: 10px;
             padding: 30px 20px;
             position: relative;
-            min-height: 600px;
+            min-height: 650px;
             margin-bottom: 20px;
-        }
-
-        .field-line {
-            position: absolute;
-            background: rgba(255, 255, 255, 0.3);
-        }
-
-        .midfield-line {
-            top: 50%;
-            left: 0;
-            right: 0;
-            height: 2px;
-        }
-
-        .center-circle {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 100px;
-            height: 100px;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
         }
 
         .formation-row {
             display: flex;
             justify-content: space-around;
             align-items: center;
-            margin: 20px 0;
+            margin: 25px 0;
             min-height: 120px;
         }
 
@@ -374,18 +394,19 @@
             position: relative;
             font-size: 0.9em;
             text-align: center;
-            padding: 5px;
+            font-weight: bold;
         }
 
         .player-slot:hover {
             background: rgba(212, 175, 55, 0.5);
-            transform: scale(1.05);
+            transform: scale(1.08);
         }
 
         .player-slot.filled {
             background-size: cover;
             background-position: center;
             border-color: #F4D03F;
+            border-width: 3px;
         }
 
         .player-slot-info {
@@ -418,6 +439,7 @@
             font-weight: bold;
             font-size: 0.85em;
             border: 2px solid #0a0a0a;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
         }
 
         .slot-actions {
@@ -438,7 +460,11 @@
             cursor: pointer;
             font-weight: bold;
             white-space: nowrap;
-            transition: all 0.3s;
+            transition: all 0.2s;
+        }
+
+        .slot-btn:hover {
+            transform: scale(1.05);
         }
 
         .slot-btn-change {
@@ -446,69 +472,9 @@
             color: #0a0a0a;
         }
 
-        .slot-btn-change:hover {
-            background: #D4AF37;
-            transform: scale(1.05);
-        }
-
         .slot-btn-remove {
             background: rgba(220, 53, 69, 0.9);
             color: #fff;
-        }
-
-        .slot-btn-remove:hover {
-            background: #dc3545;
-            transform: scale(1.05);
-        }
-
-        .squad-management {
-            margin-top: 30px;
-            padding: 20px;
-            background: rgba(26, 20, 16, 0.6);
-            border: 2px solid rgba(212, 175, 55, 0.3);
-            border-radius: 10px;
-        }
-
-        .squad-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-
-        .saved-squads {
-            margin-top: 20px;
-        }
-
-        .saved-squad-item {
-            background: rgba(26, 20, 16, 0.8);
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 8px;
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .saved-squad-info {
-            flex: 1;
-        }
-
-        .saved-squad-name {
-            color: #D4AF37;
-            font-weight: bold;
-            font-size: 1.1em;
-        }
-
-        .saved-squad-formation {
-            color: #999;
-            font-size: 0.9em;
-        }
-
-        .saved-squad-actions {
-            display: flex;
-            gap: 10px;
         }
 
         .modal {
@@ -521,6 +487,7 @@
             background: rgba(0, 0, 0, 0.9);
             z-index: 9999;
             overflow-y: auto;
+            padding: 20px;
         }
 
         .modal.active {
@@ -534,11 +501,10 @@
             border: 2px solid #D4AF37;
             border-radius: 15px;
             padding: 30px;
-            max-width: 900px;
-            width: 90%;
+            max-width: 1000px;
+            width: 100%;
             max-height: 90vh;
             overflow-y: auto;
-            position: relative;
         }
 
         .modal-header {
@@ -566,11 +532,17 @@
             cursor: pointer;
             font-size: 1.2em;
             font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: rgba(220, 53, 69, 1);
+            transform: scale(1.1);
         }
 
         .modal-players {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 15px;
         }
 
@@ -581,18 +553,18 @@
             padding: 15px;
             cursor: pointer;
             transition: all 0.3s;
+            position: relative;
         }
 
         .modal-player-card:hover {
             border-color: #D4AF37;
-            transform: scale(1.05);
-            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+            transform: scale(1.03);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
         }
 
         .modal-player-card.disabled {
             opacity: 0.4;
             cursor: not-allowed;
-            border-color: #666;
         }
 
         .modal-player-card.disabled:hover {
@@ -614,6 +586,9 @@
             font-weight: bold;
             font-size: 1.1em;
             margin-bottom: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .modal-player-rating {
@@ -635,7 +610,7 @@
             padding: 3px 8px;
             border-radius: 4px;
             font-size: 0.8em;
-            border: 1px solid rgba(212, 175, 55, 0.5);
+            font-weight: bold;
         }
 
         .bench-container {
@@ -660,10 +635,15 @@
             transition: all 0.3s;
         }
 
+        .bench-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+        }
+
         .bench-slots {
             display: none;
             grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
-            gap: 15px;
+            gap: 20px;
             justify-items: center;
         }
 
@@ -671,11 +651,124 @@
             display: grid;
         }
 
+        .squad-management {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(26, 20, 16, 0.6);
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 10px;
+        }
+
+        .squad-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .squad-actions .btn {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .saved-squads {
+            margin-top: 20px;
+        }
+
+        .saved-squad-item {
+            background: rgba(26, 20, 16, 0.8);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .saved-squad-item:hover {
+            border-color: #D4AF37;
+            background: rgba(26, 20, 16, 0.9);
+        }
+
+        .saved-squad-info {
+            flex: 1;
+        }
+
+        .saved-squad-name {
+            color: #D4AF37;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        .saved-squad-formation {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .saved-squad-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .saved-squad-actions button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .tier-section {
+            margin-bottom: 40px;
+        }
+
+        .tier-header {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .tier-elite { 
+            background: linear-gradient(135deg, #8B5CF6 0%, #A78BFA 100%);
+            color: #fff;
+        }
+        
+        .tier-gold { 
+            background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
+            color: #0a0a0a;
+        }
+        
+        .tier-silver { 
+            background: linear-gradient(135deg, #C0C0C0 0%, #E8E8E8 100%);
+            color: #0a0a0a;
+        }
+        
+        .tier-bronze { 
+            background: linear-gradient(135deg, #CD7F32 0%, #E69858 100%);
+            color: #fff;
+        }
+        
+        .tier-champions { 
+            background: linear-gradient(135deg, #003B7A 0%, #005BAA 100%);
+            color: #fff;
+        }
+
         .olymp-tabs {
             display: flex;
             gap: 10px;
             margin-bottom: 20px;
             justify-content: center;
+            flex-wrap: wrap;
         }
 
         .olymp-tab {
@@ -687,17 +780,20 @@
             cursor: pointer;
             transition: all 0.3s;
             font-weight: bold;
+            font-size: 1.05em;
         }
 
         .olymp-tab:hover {
             background: rgba(212, 175, 55, 0.2);
             border-color: #D4AF37;
+            transform: translateY(-2px);
         }
 
         .olymp-tab.active {
             background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
             color: #0a0a0a;
             border-color: #D4AF37;
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
         }
 
         .position-filters {
@@ -722,42 +818,13 @@
         .position-filter:hover {
             background: rgba(212, 175, 55, 0.2);
             border-color: #D4AF37;
+            transform: translateY(-2px);
         }
 
         .position-filter.active {
             background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
             color: #0a0a0a;
-        }
-
-        .reset-container {
-            margin-top: 40px;
-            padding: 20px;
-            background: rgba(220, 53, 69, 0.1);
-            border: 2px solid rgba(220, 53, 69, 0.3);
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .reset-warning {
-            color: #ff6b6b;
-            margin-bottom: 15px;
-            font-size: 0.9em;
-        }
-
-        .alt-positions-selected {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 10px;
-        }
-
-        .alt-position-tag {
-            background: rgba(212, 175, 55, 0.3);
-            color: #D4AF37;
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 0.9em;
-            border: 1px solid rgba(212, 175, 55, 0.5);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
         }
 
         .player-list {
@@ -780,7 +847,7 @@
         .player-list-item:hover {
             border-color: #D4AF37;
             transform: translateX(5px);
-            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3);
+            background: rgba(26, 20, 16, 0.95);
         }
 
         .player-list-image {
@@ -797,6 +864,7 @@
             display: flex;
             align-items: center;
             gap: 20px;
+            flex-wrap: wrap;
         }
 
         .player-list-name {
@@ -806,6 +874,7 @@
             min-width: 150px;
             cursor: pointer;
             text-decoration: underline;
+            transition: color 0.3s;
         }
 
         .player-list-name:hover {
@@ -836,6 +905,7 @@
             display: flex;
             gap: 10px;
             flex-shrink: 0;
+            flex-wrap: wrap;
         }
 
         .player-list-actions button {
@@ -846,6 +916,10 @@
             font-weight: bold;
             font-size: 0.9em;
             transition: all 0.3s;
+        }
+
+        .player-list-actions button:hover {
+            transform: scale(1.05);
         }
 
         .btn-edit {
@@ -860,14 +934,43 @@
         }
 
         @media (max-width: 768px) {
-            .autocomplete-item {
-                flex-direction: column;
-                align-items: flex-start;
+            .container {
+                padding: 10px;
             }
 
-            .autocomplete-item-image {
-                width: 100%;
-                height: 150px;
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .tab {
+                min-width: 100px;
+                padding: 12px 20px;
+                font-size: 1em;
+            }
+
+            .player-slot {
+                width: 70px;
+                height: 70px;
+                font-size: 0.75em;
+            }
+
+            .slot-rating {
+                width: 24px;
+                height: 24px;
+                font-size: 0.75em;
+            }
+
+            .formation-row {
+                min-height: 90px;
+                margin: 15px 0;
+            }
+
+            .modal-content {
+                padding: 20px;
+            }
+
+            .modal-players {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             }
 
             .player-list-item {
@@ -876,41 +979,15 @@
             }
 
             .player-list-info {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
                 width: 100%;
-            }
-
-            .player-list-rating {
-                text-align: left;
             }
 
             .player-list-actions {
                 width: 100%;
             }
 
-            .player-list-actions button {
-                flex: 1;
-            }
-
-            .player-slot {
-                width: 70px;
-                height: 70px;
-            }
-
-            .formation-row {
-                min-height: 100px;
-            }
-
-            .slot-actions {
+            .squad-actions {
                 flex-direction: column;
-                gap: 3px;
-            }
-
-            .slot-btn {
-                padding: 5px 8px;
-                font-size: 0.7em;
             }
         }
     </style>
@@ -928,160 +1005,135 @@
             <div class="tab" data-tab="olymp">🌟 Der Olymp</div>
         </div>
 
-        <!-- TAB: Bewertungen -->
+        <!-- BEWERTUNGEN TAB -->
         <div class="tab-content active" id="ratings">
             <form id="playerForm">
                 <input type="hidden" id="editPlayerId">
                 <input type="hidden" id="playerWikiLink">
                 
                 <div class="form-group">
-                    <label for="playerName">Spielername * (Wikipedia-Suche - nur Fußballer)</label>
-                    <input type="text" id="playerName" required placeholder="z.B. Lionel Messi oder Matthäus" autocomplete="off">
+                    <label for="playerName">Spielername *</label>
+                    <input type="text" id="playerName" required placeholder="z.B. Lionel Messi" autocomplete="off">
                     <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
                 </div>
 
                 <div class="form-group">
-                    <label for="playerImage">Bild-URL * (automatisch aus Wikipedia)</label>
-                    <input type="url" id="playerImage" required placeholder="Wird automatisch geladen...">
+                    <label for="playerImage">Bild-URL *</label>
+                    <input type="url" id="playerImage" required placeholder="https://...">
                 </div>
 
                 <div class="form-group">
-                    <label for="playerPosition">Hauptposition * (automatisch aus Wikipedia)</label>
+                    <label for="playerPosition">Hauptposition *</label>
                     <select id="playerPosition" required>
-                        <option value="">-- Wird automatisch ausgefüllt --</option>
-                        <option value="TW">TW (Torwart)</option>
-                        <option value="LV">LV (Linksverteidiger)</option>
-                        <option value="IV">IV (Innenverteidiger)</option>
-                        <option value="RV">RV (Rechtsverteidiger)</option>
-                        <option value="ZDM">ZDM (Defensives Mittelfeld)</option>
-                        <option value="ZM">ZM (Zentrales Mittelfeld)</option>
-                        <option value="ZOM">ZOM (Offensives Mittelfeld)</option>
-                        <option value="LM">LM (Linkes Mittelfeld)</option>
-                        <option value="RM">RM (Rechtes Mittelfeld)</option>
-                        <option value="LF">LF (Linksaußen)</option>
-                        <option value="ST">ST (Stürmer)</option>
-                        <option value="RF">RF (Rechtsaußen)</option>
-                        <option value="MS">MS (Mittelstürmer)</option>
-                        <option value="LS">LS (Linksstürmer)</option>
-                        <option value="RS">RS (Rechtsstürmer)</option>
+                        <option value="">-- Wählen --</option>
+                        <option value="TW">TW - Torwart</option>
+                        <option value="LV">LV - Linksverteidiger</option>
+                        <option value="IV">IV - Innenverteidiger</option>
+                        <option value="RV">RV - Rechtsverteidiger</option>
+                        <option value="ZDM">ZDM - Defensives Mittelfeld</option>
+                        <option value="ZM">ZM - Zentrales Mittelfeld</option>
+                        <option value="ZOM">ZOM - Offensives Mittelfeld</option>
+                        <option value="LM">LM - Linkes Mittelfeld</option>
+                        <option value="RM">RM - Rechtes Mittelfeld</option>
+                        <option value="LF">LF - Linksaußen</option>
+                        <option value="ST">ST - Stürmer</option>
+                        <option value="RF">RF - Rechtsaußen</option>
+                        <option value="MS">MS - Mittelstürmer</option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label>Alternative Positionen (automatisch aus Wikipedia)</label>
+                    <label>Alternative Positionen (optional)</label>
                     <div class="alt-positions-selected" id="altPositionsDisplay"></div>
+                    <div class="alt-positions-grid" id="altPositionsGrid"></div>
                 </div>
 
                 <div class="form-group" id="honorsContainer" style="display: none;">
-                    <label>🏆 Titel & Auszeichnungen (aus Wikipedia)</label>
+                    <label>🏆 Titel & Auszeichnungen</label>
                     <div class="honors-display" id="honorsDisplay"></div>
                 </div>
 
                 <div class="form-group">
                     <label for="playerRating">Rating (0-99) *</label>
-                    <input type="number" id="playerRating" min="0" max="99" required placeholder="z.B. 92">
+                    <input type="number" id="playerRating" min="0" max="99" required placeholder="z.B. 95">
                 </div>
 
-                <button type="submit" class="btn">Spieler hinzufügen</button>
+                <button type="submit" class="btn" id="submitBtn">Spieler hinzufügen</button>
             </form>
 
             <div class="reset-container">
-                <div class="reset-warning">⚠️ Achtung: Diese Aktion löscht alle Daten unwiderruflich!</div>
-                <button class="btn btn-danger" id="resetAllBtn">🗑️ Alle Daten zurücksetzen</button>
+                <div class="reset-warning">⚠️ Achtung: Diese Aktion löscht ALLE Daten unwiderruflich!</div>
+                <button class="btn btn-danger" id="resetAllBtn">🗑️ Alles zurücksetzen</button>
             </div>
         </div>
 
-        <!-- TAB: Traumaufstellung -->
+        <!-- TRAUMAUFSTELLUNG TAB -->
         <div class="tab-content" id="squad">
-            <div class="formation-selector">
-                <div class="form-group">
-                    <label for="formationSelect">Formation wählen</label>
-                    <select id="formationSelect">
-                        <option value="4-4-2">4-4-2</option>
-                        <option value="4-3-3">4-3-3</option>
-                        <option value="4-3-3-def">4-3-3 (Defensive)</option>
-                        <option value="4-3-3-hold">4-3-3 (Holding)</option>
-                        <option value="4-3-3-attack">4-3-3 (Attack)</option>
-                        <option value="4-3-3-false9">4-3-3 (False 9)</option>
-                        <option value="3-5-2">3-5-2</option>
-                        <option value="4-2-3-1">4-2-3-1</option>
-                        <option value="4-2-3-1-wide">4-2-3-1 (Wide)</option>
-                        <option value="4-3-2-1">4-3-2-1</option>
-                        <option value="3-4-3">3-4-3</option>
-                        <option value="5-3-2">5-3-2</option>
-                        <option value="4-1-4-1">4-1-4-1</option>
-                        <option value="4-5-1">4-5-1</option>
-                        <option value="3-4-2-1">3-4-2-1</option>
-                        <option value="4-1-2-1-2">4-1-2-1-2</option>
-                        <option value="4-2-2-2">4-2-2-2</option>
-                        <option value="4-4-1-1">4-4-1-1</option>
-                        <option value="3-1-4-2">3-1-4-2</option>
-                        <option value="5-4-1">5-4-1</option>
-                        <option value="4-3-1-2">4-3-1-2</option>
-                        <option value="3-5-1-1">3-5-1-1</option>
-                        <option value="5-2-3">5-2-3</option>
-                        <option value="4-2-4">4-2-4</option>
-                        <option value="3-3-3-1">3-3-3-1</option>
-                        <option value="4-1-3-2">4-1-3-2</option>
-                    </select>
-                </div>
+            <div class="form-group">
+                <label for="formationSelect">Formation auswählen</label>
+                <select id="formationSelect">
+                    <option value="4-4-2">4-4-2 - Klassisch</option>
+                    <option value="4-3-3">4-3-3 - Offensiv</option>
+                    <option value="4-2-3-1">4-2-3-1 - Modern</option>
+                    <option value="3-5-2">3-5-2 - Flexibel</option>
+                    <option value="3-4-3">3-4-3 - Attacke</option>
+                    <option value="5-3-2">5-3-2 - Defensiv</option>
+                    <option value="4-1-4-1">4-1-4-1 - Balance</option>
+                    <option value="4-3-2-1">4-3-2-1 - Weihnachtsbaum</option>
+                </select>
             </div>
 
-            <div class="field">
-                <div class="field-line midfield-line"></div>
-                <div class="center-circle"></div>
-                <div id="formationDisplay"></div>
-            </div>
+            <div class="field" id="formationDisplay"></div>
 
             <div class="bench-container">
-                <button class="bench-toggle" id="benchToggle">Ersatzbank aufklappen</button>
+                <button class="bench-toggle" id="benchToggle">⬆️ Ersatzbank aufklappen (7 Plätze)</button>
                 <div class="bench-slots" id="benchSlots"></div>
             </div>
 
             <div class="squad-management">
-                <h3 style="color: #D4AF37; margin-bottom: 15px;">💾 Aufstellung speichern/laden</h3>
+                <h3 style="color: #D4AF37; margin-bottom: 15px;">💾 Aufstellung speichern & verwalten</h3>
                 <div class="form-group">
                     <label for="squadName">Name der Aufstellung</label>
                     <input type="text" id="squadName" placeholder="z.B. Meine Traumelf">
                 </div>
                 <div class="squad-actions">
-                    <button class="btn" id="saveSquadBtn">💾 Aufstellung speichern</button>
-                    <button class="btn btn-secondary" id="clearSquadBtn">🗑️ Aufstellung leeren</button>
+                    <button class="btn" id="saveSquadBtn">💾 Speichern</button>
+                    <button class="btn btn-secondary" id="clearSquadBtn">🗑️ Leeren</button>
                 </div>
                 <div class="saved-squads" id="savedSquadsList"></div>
             </div>
         </div>
 
-        <!-- TAB: Der Olymp -->
+        <!-- DER OLYMP TAB -->
         <div class="tab-content" id="olymp">
-            <h2 style="color: #D4AF37; text-align: center; margin-bottom: 30px;">Die Götter des Fußballs</h2>
+            <h2 style="color: #D4AF37; text-align: center; margin-bottom: 30px; font-size: 2em;">Die Götter des Fußballs</h2>
             
             <div class="olymp-tabs">
                 <div class="olymp-tab active" data-olymp="ranking">📊 Ranking</div>
-                <div class="olymp-tab" data-olymp="position">Nach Position</div>
+                <div class="olymp-tab" data-olymp="position">📍 Nach Position</div>
             </div>
 
-            <div id="olymp-ranking" class="olymp-content active">
+            <div id="olymp-ranking" class="olymp-content">
                 <div id="rankingDisplay"></div>
             </div>
 
             <div id="olymp-position" class="olymp-content" style="display: none;">
                 <div class="position-filters">
-                    <div class="position-filter active" data-filter="goalkeeper">Torhüter</div>
-                    <div class="position-filter" data-filter="defender">Verteidiger</div>
-                    <div class="position-filter" data-filter="midfielder">Mittelfeld</div>
-                    <div class="position-filter" data-filter="forward">Angriff</div>
+                    <div class="position-filter active" data-filter="goalkeeper">🧤 Torhüter</div>
+                    <div class="position-filter" data-filter="defender">🛡️ Verteidiger</div>
+                    <div class="position-filter" data-filter="midfielder">⚙️ Mittelfeld</div>
+                    <div class="position-filter" data-filter="forward">⚽ Angriff</div>
                 </div>
                 <div id="positionDisplay"></div>
             </div>
         </div>
     </div>
 
-    <!-- Modal für Spielerauswahl -->
+    <!-- MODAL FÜR SPIELERAUSWAHL -->
     <div class="modal" id="playerModal">
         <div class="modal-content">
             <div class="modal-header">
-                <div class="modal-title">Spieler auswählen</div>
+                <div class="modal-title" id="modalTitle">Spieler auswählen</div>
                 <button class="modal-close" id="modalClose">✕</button>
             </div>
             <div class="modal-players" id="modalPlayers"></div>
@@ -1089,14 +1141,86 @@
     </div>
 
     <script>
-        // ========== 🔥 WIKIPEDIA-SUCHE MIT BILDERN ==========
-        let autocompleteTimeout;
-        let currentAutocompleteRequest = null;
-        let imageCache = new Map();
+        console.log('🚀 Scheunentor zum Olymp - App startet...');
 
+        // ==================== GLOBALS ====================
+        let players = JSON.parse(localStorage.getItem('players') || '[]');
+        let currentSquad = JSON.parse(localStorage.getItem('currentSquad') || '{"formation":"4-4-2","players":{}}');
+        let savedSquads = JSON.parse(localStorage.getItem('savedSquads') || '[]');
+        let benchPlayers = JSON.parse(localStorage.getItem('benchPlayers') || '[]');
+        let selectedAltPositions = [];
+        let currentModalSlotId = null;
+        let currentModalPosition = null;
+
+        // ==================== FORMATIONEN ====================
+        const formations = {
+            '4-4-2': [
+                [{pos:'ST'},{pos:'ST'}],
+                [{pos:'LM'},{pos:'ZM'},{pos:'ZM'},{pos:'RM'}],
+                [{pos:'LV'},{pos:'IV'},{pos:'IV'},{pos:'RV'}],
+                [{pos:'TW'}]
+            ],
+            '4-3-3': [
+                [{pos:'LF'},{pos:'ST'},{pos:'RF'}],
+                [{pos:'ZM'},{pos:'ZM'},{pos:'ZM'}],
+                [{pos:'LV'},{pos:'IV'},{pos:'IV'},{pos:'RV'}],
+                [{pos:'TW'}]
+            ],
+            '4-2-3-1': [
+                [{pos:'ST'}],
+                [{pos:'LF'},{pos:'ZOM'},{pos:'RF'}],
+                [{pos:'ZDM'},{pos:'ZDM'}],
+                [{pos:'LV'},{pos:'IV'},{pos:'IV'},{pos:'RV'}],
+                [{pos:'TW'}]
+            ],
+            '3-5-2': [
+                [{pos:'ST'},{pos:'ST'}],
+                [{pos:'LM'},{pos:'ZM'},{pos:'ZM'},{pos:'ZM'},{pos:'RM'}],
+                [{pos:'IV'},{pos:'IV'},{pos:'IV'}],
+                [{pos:'TW'}]
+            ],
+            '3-4-3': [
+                [{pos:'LF'},{pos:'ST'},{pos:'RF'}],
+                [{pos:'LM'},{pos:'ZM'},{pos:'ZM'},{pos:'RM'}],
+                [{pos:'IV'},{pos:'IV'},{pos:'IV'}],
+                [{pos:'TW'}]
+            ],
+            '5-3-2': [
+                [{pos:'ST'},{pos:'ST'}],
+                [{pos:'ZM'},{pos:'ZM'},{pos:'ZM'}],
+                [{pos:'LV'},{pos:'IV'},{pos:'IV'},{pos:'IV'},{pos:'RV'}],
+                [{pos:'TW'}]
+            ],
+            '4-1-4-1': [
+                [{pos:'ST'}],
+                [{pos:'LM'},{pos:'ZM'},{pos:'ZM'},{pos:'RM'}],
+                [{pos:'ZDM'}],
+                [{pos:'LV'},{pos:'IV'},{pos:'IV'},{pos:'RV'}],
+                [{pos:'TW'}]
+            ],
+            '4-3-2-1': [
+                [{pos:'ST'}],
+                [{pos:'LF'},{pos:'RF'}],
+                [{pos:'ZM'},{pos:'ZM'},{pos:'ZM'}],
+                [{pos:'LV'},{pos:'IV'},{pos:'IV'},{pos:'RV'}],
+                [{pos:'TW'}]
+            ]
+        };
+
+        const positionMap = {
+            'goalkeeper': ['TW'],
+            'defender': ['LV', 'IV', 'RV'],
+            'midfielder': ['ZDM', 'ZM', 'ZOM', 'LM', 'RM'],
+            'forward': ['LF', 'ST', 'RF', 'MS']
+        };
+
+        const allPositions = ['TW', 'LV', 'IV', 'RV', 'ZDM', 'ZM', 'ZOM', 'LM', 'RM', 'LF', 'ST', 'RF', 'MS'];
+
+        // ==================== WIKIPEDIA AUTOCOMPLETE ====================
+        let autocompleteTimeout;
+        
         document.getElementById('playerName').addEventListener('input', function(e) {
             const query = e.target.value.trim();
-            
             clearTimeout(autocompleteTimeout);
             
             if (query.length < 2) {
@@ -1105,10 +1229,7 @@
             }
             
             showAutocompleteLoading();
-            
-            autocompleteTimeout = setTimeout(() => {
-                searchWikipedia(query);
-            }, 400);
+            autocompleteTimeout = setTimeout(() => searchWikipedia(query), 400);
         });
 
         document.addEventListener('click', function(e) {
@@ -1119,28 +1240,18 @@
 
         async function searchWikipedia(query) {
             try {
-                if (currentAutocompleteRequest) {
-                    currentAutocompleteRequest.abort();
-                }
-                
-                currentAutocompleteRequest = new AbortController();
-                
-                console.log('🔍 Starte Wikipedia-Suche für:', query);
-                
+                // Drei parallele Suchen für bessere Ergebnisse
                 const searches = [
                     `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=10&namespace=0&format=json&origin=*`,
                     `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballspieler')}&limit=10&namespace=0&format=json&origin=*`,
                     `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballer')}&limit=10&namespace=0&format=json&origin=*`
                 ];
                 
-                const responses = await Promise.all(
-                    searches.map(url => fetch(url, { signal: currentAutocompleteRequest.signal }))
-                );
-                
+                const responses = await Promise.all(searches.map(url => fetch(url)));
                 const allData = await Promise.all(responses.map(r => r.json()));
                 
+                // Alle Kandidaten sammeln (Duplikate vermeiden)
                 const allCandidates = new Map();
-                
                 allData.forEach(data => {
                     data[1].forEach((name, index) => {
                         const url = data[3][index];
@@ -1154,39 +1265,37 @@
                     });
                 });
                 
-                console.log(`✅ ${allCandidates.size} Kandidaten gefunden`);
-                
                 if (allCandidates.size === 0) {
-                    showAutocompleteMessage(`💡 Keine Ergebnisse für "${query}" gefunden.`);
+                    showAutocompleteMessage('Keine Spieler gefunden');
                     return;
                 }
                 
+                // Nur Fußballer validieren
                 const validPlayers = await validateFootballers(Array.from(allCandidates.values()));
                 
-                console.log(`⚽ ${validPlayers.length} validierte Fußballer`);
-                
                 if (validPlayers.length === 0) {
-                    showAutocompleteMessage(`💡 Keine Fußballer für "${query}" gefunden.`);
+                    showAutocompleteMessage('Keine Fußballspieler gefunden - versuche einen anderen Namen');
                     return;
                 }
                 
+                // Bilder laden
                 await loadPlayerImages(validPlayers);
+                
+                // Anzeigen
                 showWikipediaSuggestions(validPlayers);
                 
             } catch (error) {
-                if (error.name === 'AbortError') return;
-                console.error('❌ Wikipedia-Fehler:', error);
-                showAutocompleteMessage('⚠️ Fehler bei der Suche');
+                console.error('Wikipedia-Suche Fehler:', error);
+                showAutocompleteMessage('Fehler bei der Suche - bitte erneut versuchen');
             }
         }
 
         async function validateFootballers(candidates) {
             const validPlayers = [];
-            const toCheck = candidates.slice(0, 15);
             
-            const checks = toCheck.map(async (candidate) => {
+            for (const candidate of candidates.slice(0, 15)) {
                 const title = candidate.url.split('/wiki/')[1];
-                if (!title) return null;
+                if (!title) continue;
                 
                 try {
                     const catUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${title}&prop=categories&cllimit=100&format=json&origin=*`;
@@ -1196,40 +1305,33 @@
                     const pages = data.query.pages;
                     const pageId = Object.keys(pages)[0];
                     
-                    if (pageId === '-1') return null;
+                    if (pageId === '-1') continue;
                     
                     const categories = pages[pageId].categories || [];
-                    const categoryStrings = categories.map(c => c.title);
+                    const categoryStrings = categories.map(c => c.title.toLowerCase());
                     
+                    // Prüfe ob es ein Fußballspieler ist
                     const isFootballer = categoryStrings.some(cat => 
-                        cat.includes('Fußballspieler') || 
-                        cat.includes('Fußballnationalspieler') ||
-                        cat.includes('Fußballtorwart') ||
-                        cat.includes('Fußballtrainer')
+                        cat.includes('fußballspieler') || 
+                        cat.includes('fußballnationalspieler') ||
+                        cat.includes('fußballtorwart') ||
+                        cat.includes('footballer')
                     );
                     
                     if (isFootballer) {
-                        return candidate;
+                        validPlayers.push(candidate);
+                        if (validPlayers.length >= 8) break; // Max 8 Ergebnisse
                     }
-                    
-                    return null;
-                    
                 } catch (err) {
-                    return null;
+                    console.error('Kategorie-Check Fehler:', err);
                 }
-            });
+            }
             
-            const results = await Promise.all(checks);
-            return results.filter(r => r !== null);
+            return validPlayers;
         }
 
         async function loadPlayerImages(players) {
             const imagePromises = players.map(async (player) => {
-                if (imageCache.has(player.url)) {
-                    player.imageUrl = imageCache.get(player.url);
-                    return;
-                }
-                
                 try {
                     const title = player.url.split('/wiki/')[1];
                     const imageUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${title}&prop=pageimages&format=json&pithumbsize=200&origin=*`;
@@ -1241,12 +1343,11 @@
                     
                     if (pages[pageId].thumbnail) {
                         player.imageUrl = pages[pageId].thumbnail.source;
-                        imageCache.set(player.url, player.imageUrl);
                     } else {
-                        player.imageUrl = 'https://via.placeholder.com/200x200?text=Kein+Bild';
+                        player.imageUrl = 'https://via.placeholder.com/200x200/1a1410/D4AF37?text=Kein+Bild';
                     }
                 } catch (err) {
-                    player.imageUrl = 'https://via.placeholder.com/200x200?text=Fehler';
+                    player.imageUrl = 'https://via.placeholder.com/200x200/1a1410/D4AF37?text=Fehler';
                 }
             });
             
@@ -1260,534 +1361,312 @@
             players.forEach(player => {
                 const div = document.createElement('div');
                 div.className = 'autocomplete-item';
-                
                 div.innerHTML = `
-                    <img src="${player.imageUrl}" alt="${player.name}" class="autocomplete-item-image" onerror="this.src='https://via.placeholder.com/70?text=?'">
+                    <img src="${player.imageUrl}" class="autocomplete-item-image" onerror="this.src='https://via.placeholder.com/70?text=?'">
                     <div class="autocomplete-item-info">
                         <div class="autocomplete-item-name">${player.name}</div>
-                        <div class="autocomplete-item-description">${player.description || 'Fußballspieler'}</div>
+                        <div class="autocomplete-item-description">${player.description}</div>
                     </div>
                 `;
-                
-                div.addEventListener('click', () => selectPlayerFromWikipedia(player));
+                div.onclick = () => selectWikipediaPlayer(player);
                 dropdown.appendChild(div);
             });
             
             dropdown.classList.add('active');
         }
 
-        async function selectPlayerFromWikipedia(player) {
-            console.log('✅ Spieler ausgewählt:', player);
-            
+        async function selectWikipediaPlayer(player) {
             document.getElementById('playerName').value = player.name;
             document.getElementById('playerWikiLink').value = player.url;
-            
-            if (player.imageUrl) {
-                document.getElementById('playerImage').value = player.imageUrl;
-            }
-            
+            document.getElementById('playerImage').value = player.imageUrl || '';
             hideAutocomplete();
-            await fetchWikipediaDetails(player.url, player.name);
-            document.getElementById('playerRating').focus();
-        }
-
-        async function fetchWikipediaDetails(wikiUrl, playerName) {
+            
+            // Lade vollständige Details aus Wikipedia
             try {
-                const title = wikiUrl.split('/wiki/')[1];
-                if (!title) return;
-                
-                console.log('🔍 Lade Wikipedia-Details für:', title);
-                
-                const imageUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${title}&prop=pageimages&format=json&pithumbsize=500&origin=*`;
-                const imageResponse = await fetch(imageUrl);
-                const imageData = await imageResponse.json();
-                
-                const pages = imageData.query.pages;
-                const pageId = Object.keys(pages)[0];
-                
-                if (pages[pageId].thumbnail) {
-                    document.getElementById('playerImage').value = pages[pageId].thumbnail.source;
-                }
-                
+                const title = player.url.split('/wiki/')[1];
                 const contentUrl = `https://de.wikipedia.org/w/api.php?action=query&titles=${title}&prop=revisions&rvprop=content&format=json&origin=*`;
-                const contentResponse = await fetch(contentUrl);
-                const contentData = await contentResponse.json();
+                const response = await fetch(contentUrl);
+                const data = await response.json();
+                const pages = data.query.pages;
+                const pageId = Object.keys(pages)[0];
+                const content = pages[pageId].revisions[0]['*'];
                 
-                const pageContent = contentData.query.pages[pageId].revisions[0]['*'];
+                // Position extrahieren
+                extractPosition(content);
                 
-                extractPositions(pageContent);
-                extractHonors(pageContent);
+                // Erfolge extrahieren
+                extractHonors(content);
                 
-            } catch (error) {
-                console.error('❌ Wikipedia-Details-Fehler:', error);
+                // Focus auf Rating setzen
+                document.getElementById('playerRating').focus();
+            } catch (err) {
+                console.error('Detail-Laden Fehler:', err);
             }
         }
 
-        function extractPositions(wikitext) {
-            try {
-                const positionMatch = wikitext.match(/\|\s*[Pp]osition\s*=\s*([^\n\|]+)/i);
-                
-                if (!positionMatch) {
-                    console.warn('⚠️ Keine Position gefunden');
-                    return;
+        function extractPosition(wikitext) {
+            const posMatch = wikitext.match(/\|\s*[Pp]osition\s*=\s*([^\n\|]+)/i);
+            if (!posMatch) return;
+            
+            const posText = posMatch[1]
+                .replace(/\[\[|\]\]/g, '')
+                .replace(/<[^>]+>/g, '')
+                .replace(/{{[^}]+}}/g, '')
+                .toLowerCase();
+            
+            // Mapping deutscher Positionsbegriffe
+            const positionMapping = {
+                'torwart': 'TW', 'torhüter': 'TW', 'keeper': 'TW',
+                'innenverteidiger': 'IV', 'abwehr': 'IV', 'libero': 'IV',
+                'linksverteidiger': 'LV', 'linker verteidiger': 'LV',
+                'rechtsverteidiger': 'RV', 'rechter verteidiger': 'RV',
+                'defensives mittelfeld': 'ZDM', 'sechser': 'ZDM',
+                'zentrales mittelfeld': 'ZM', 'achter': 'ZM',
+                'offensives mittelfeld': 'ZOM', 'zehner': 'ZOM',
+                'linkes mittelfeld': 'LM', 'außen links': 'LM',
+                'rechtes mittelfeld': 'RM', 'außen rechts': 'RM',
+                'linksaußen': 'LF', 'flügel links': 'LF',
+                'rechtsaußen': 'RF', 'flügel rechts': 'RF',
+                'stürmer': 'ST', 'angreifer': 'ST',
+                'mittelstürmer': 'MS', 'neuner': 'MS'
+            };
+            
+            for (const [keyword, position] of Object.entries(positionMapping)) {
+                if (posText.includes(keyword)) {
+                    document.getElementById('playerPosition').value = position;
+                    break;
                 }
-                
-                const positionText = positionMatch[1]
-                    .replace(/\[\[|\]\]/g, '')
-                    .replace(/<[^>]+>/g, '')
-                    .split(/,|\/|\(/)
-                    .map(p => p.trim())
-                    .filter(p => p.length > 0);
-                
-                const positionMap = {
-                    'Torwart': 'TW',
-                    'Torhüter': 'TW',
-                    'Abwehrspieler': 'IV',
-                    'Verteidiger': 'IV',
-                    'Innenverteidiger': 'IV',
-                    'Linksverteidiger': 'LV',
-                    'Rechtsverteidiger': 'RV',
-                    'Libero': 'IV',
-                    'Mittelfeldspieler': 'ZM',
-                    'Defensives Mittelfeld': 'ZDM',
-                    'Zentrales Mittelfeld': 'ZM',
-                    'Offensives Mittelfeld': 'ZOM',
-                    'Linkes Mittelfeld': 'LM',
-                    'Rechtes Mittelfeld': 'RM',
-                    'Flügelspieler': 'LF',
-                    'Linksaußen': 'LF',
-                    'Rechtsaußen': 'RF',
-                    'Stürmer': 'ST',
-                    'Mittelstürmer': 'MS',
-                    'Hängende Spitze': 'ZOM'
-                };
-                
-                const convertedPositions = [];
-                positionText.forEach(pos => {
-                    for (const [key, value] of Object.entries(positionMap)) {
-                        if (pos.toLowerCase().includes(key.toLowerCase())) {
-                            if (!convertedPositions.includes(value)) {
-                                convertedPositions.push(value);
-                            }
-                        }
-                    }
-                });
-                
-                if (convertedPositions.length > 0) {
-                    document.getElementById('playerPosition').value = convertedPositions[0];
-                    selectedAltPositions = convertedPositions.slice(1);
-                    renderAltPositions();
-                }
-                
-            } catch (error) {
-                console.error('❌ Positions-Fehler:', error);
             }
         }
 
-        // 🏆 ERFOLGE MIT SORTIERUNG
         function extractHonors(wikitext) {
-            try {
-                const achievements = [];
-                
-                const honoursMatch = wikitext.match(/==\s*(?:Erfolge|Titel|Auszeichnungen|Ehrungen)\s*==[\s\S]*?(?===|$)/i);
-                
-                if (honoursMatch) {
-                    const honoursText = honoursMatch[0];
-                    const listItems = honoursText.match(/^\*[^\n]+/gm) || [];
-                    
-                    listItems.forEach(item => {
-                        const cleaned = item
-                            .replace(/^\*+/, '')
-                            .replace(/\[\[|\]\]/g, '')
-                            .replace(/<[^>]+>/g, '')
-                            .replace(/{{[^}]+}}/g, '')
-                            .replace(/ref[^>]*>.*?<\/ref>/g, '')
-                            .trim();
-                        
-                        if (cleaned.length > 5) {
-                            achievements.push(cleaned);
-                        }
-                    });
-                }
-                
-                console.log(`✅ ${achievements.length} Titel gefunden`);
-                
-                if (achievements.length > 0) {
-                    document.getElementById('honorsContainer').style.display = 'block';
-                    renderHonorsWithTrophies(achievements);
-                } else {
-                    document.getElementById('honorsContainer').style.display = 'none';
-                }
-                
-            } catch (error) {
-                console.error('❌ Honors-Fehler:', error);
+            const honorsMatch = wikitext.match(/==\s*(?:Erfolge|Titel|Auszeichnungen)\s*==[\s\S]*?(?===|$)/i);
+            if (!honorsMatch) return;
+            
+            const honors = honorsMatch[0].match(/^\*[^\n]+/gm) || [];
+            const cleaned = honors
+                .map(h => h
+                    .replace(/^\*+/, '')
+                    .replace(/\[\[([^\|\]]+)\|?[^\]]*\]\]/g, '$1')
+                    .replace(/<[^>]+>/g, '')
+                    .replace(/{{[^}]+}}/g, '')
+                    .replace(/\([^)]*\)/g, '')
+                    .trim()
+                )
+                .filter(h => h.length > 5 && h.length < 150);
+            
+            if (cleaned.length > 0) {
+                document.getElementById('honorsContainer').style.display = 'block';
+                renderHonors(cleaned);
             }
         }
 
-        // 🏆 SORTIERTE POKALE MIT ZÄHLERN
-        function renderHonorsWithTrophies(achievements) {
+        function renderHonors(achievements) {
             const container = document.getElementById('honorsDisplay');
             container.innerHTML = '';
             
-            // 🎯 PRIORITÄTS-KATEGORIEN
+            // Kategorisierung und Sortierung
             const categories = {
-                worldcup: { priority: 1, keywords: ['weltmeister', 'world cup'], icon: '🏆' },
-                continental: { priority: 2, keywords: ['europameister', 'copa américa', 'copa america', 'em-sieger'], icon: '🏆' },
-                championsleague: { priority: 3, keywords: ['champions league', 'uefa champions league', 'europapokal der landesmeister'], icon: '🏆' },
-                ballondor: { priority: 4, keywords: ['ballon d\'or', 'ballon d'or', 'weltfußballer'], icon: '⚽' },
-                league: { priority: 5, keywords: ['meister', 'meisterschaft', 'champion'], icon: '🥇' },
-                cup: { priority: 6, keywords: ['pokal', 'cup', 'supercup', 'uefa cup', 'europa league'], icon: '🏆' },
-                other: { priority: 99, keywords: [], icon: '⭐' }
+                worldcup: { 
+                    priority: 1, 
+                    keywords: ['weltmeister', 'world cup', 'wm-titel'], 
+                    icon: '🏆' 
+                },
+                continental: { 
+                    priority: 2, 
+                    keywords: ['europameister', 'copa américa', 'copa america', 'em-titel', 'afrikameister'], 
+                    icon: '🏆' 
+                },
+                championsleague: { 
+                    priority: 3, 
+                    keywords: ['champions league', 'uefa champions', 'europapokal'], 
+                    icon: '🏆' 
+                },
+                ballondor: { 
+                    priority: 4, 
+                    keywords: ['ballon d\'or', 'weltfußballer', 'fifa world player'], 
+                    icon: '⚽' 
+                },
+                league: { 
+                    priority: 5, 
+                    keywords: ['meister', 'meisterschaft', 'champion'], 
+                    icon: '🥇' 
+                },
+                cup: { 
+                    priority: 6, 
+                    keywords: ['pokal', 'cup', 'supercup'], 
+                    icon: '🏆' 
+                },
+                topscorer: {
+                    priority: 7,
+                    keywords: ['torschützenkönig', 'top scorer', 'golden boot'],
+                    icon: '👟'
+                },
+                other: { 
+                    priority: 99, 
+                    keywords: [], 
+                    icon: '⭐' 
+                }
             };
             
-            // Sortiere Erfolge nach Kategorie
-            const sortedAchievements = achievements.map(achievement => {
-                const lowerAchievement = achievement.toLowerCase();
-                
-                // Finde passende Kategorie
-                for (const [catName, catData] of Object.entries(categories)) {
-                    if (catData.keywords.some(keyword => lowerAchievement.includes(keyword))) {
-                        return {
-                            text: achievement,
-                            priority: catData.priority,
-                            icon: catData.icon
-                        };
+            const sorted = achievements.map(text => {
+                const lower = text.toLowerCase();
+                for (const [name, data] of Object.entries(categories)) {
+                    if (data.keywords.some(kw => lower.includes(kw))) {
+                        return { text, priority: data.priority, icon: data.icon };
                     }
                 }
-                
-                // Fallback: "other"
-                return {
-                    text: achievement,
-                    priority: categories.other.priority,
-                    icon: categories.other.icon
-                };
+                return { text, priority: 99, icon: '⭐' };
             }).sort((a, b) => a.priority - b.priority);
             
-            // Render sortierte Erfolge
-            sortedAchievements.forEach(({ text, icon }) => {
-                // Suche nach Zahlen am Anfang
+            sorted.forEach(({ text, icon }) => {
+                // Zahl am Anfang extrahieren (z.B. "3× Weltmeister")
                 const countMatch = text.match(/^(\d+)[\s×x\-]*(?:mal|malig|fach)?/i);
                 const count = countMatch ? countMatch[1] : null;
                 
                 const div = document.createElement('div');
                 div.className = 'honor-item';
-                
                 div.innerHTML = `
                     <div class="honor-trophy">${icon}</div>
                     ${count ? `<div class="honor-count">${count}×</div>` : ''}
                     <div class="honor-text">${text}</div>
                 `;
-                
                 container.appendChild(div);
             });
         }
 
         function showAutocompleteLoading() {
             const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche Fußballer...</div>';
+            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche läuft...</div>';
             dropdown.classList.add('active');
         }
 
-        function showAutocompleteMessage(message) {
+        function showAutocompleteMessage(msg) {
             const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.innerHTML = `<div class="autocomplete-empty">${message}</div>`;
+            dropdown.innerHTML = `<div class="autocomplete-empty">${msg}</div>`;
             dropdown.classList.add('active');
         }
 
         function hideAutocomplete() {
-            const dropdown = document.getElementById('autocompleteDropdown');
-            dropdown.classList.remove('active');
-            dropdown.innerHTML = '';
+            document.getElementById('autocompleteDropdown').classList.remove('active');
         }
 
-        // ========== SPIELER-VERWALTUNG ==========
-        (function migrateOldPlayers() {
-            const players = JSON.parse(localStorage.getItem('players') || '[]');
-            let migrated = false;
-            players.forEach(p => {
-                if (!p.altPositions) { p.altPositions = []; migrated = true; }
-                if (!p.wikiLink) { p.wikiLink = ''; migrated = true; }
-                if (!p.honors) { p.honors = ''; migrated = true; }
+        // ==================== ALTERNATIVE POSITIONEN ====================
+        function renderAltPositionsGrid() {
+            const mainPos = document.getElementById('playerPosition').value;
+            const grid = document.getElementById('altPositionsGrid');
+            grid.innerHTML = '';
+            
+            if (!mainPos) return;
+            
+            const availablePositions = allPositions.filter(p => p !== mainPos);
+            
+            availablePositions.forEach(pos => {
+                const div = document.createElement('div');
+                div.className = 'alt-position-option' + (selectedAltPositions.includes(pos) ? ' selected' : '');
+                div.textContent = pos;
+                div.onclick = () => toggleAltPosition(pos);
+                grid.appendChild(div);
             });
-            if (migrated) localStorage.setItem('players', JSON.stringify(players));
-        })();
-
-        let players = JSON.parse(localStorage.getItem('players') || '[]');
-        let currentSquad = JSON.parse(localStorage.getItem('currentSquad') || '{}');
-        let savedSquads = JSON.parse(localStorage.getItem('savedSquads') || '[]');
-        let benchPlayers = JSON.parse(localStorage.getItem('benchPlayers') || '[]');
-
-        const formations = {
-            '4-4-2': [
-                {row: [{ pos: 'ST' }, { pos: 'ST' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-3-3': [
-                {row: [{ pos: 'LF' }, { pos: 'ST' }, { pos: 'RF' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-3-3-def': [
-                {row: [{ pos: 'LF' }, { pos: 'ST' }, { pos: 'RF' }]},
-                {row: [{ pos: 'ZDM' }, { pos: 'ZDM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-3-3-hold': [
-                {row: [{ pos: 'LF' }, { pos: 'ST' }, { pos: 'RF' }]},
-                {row: [{ pos: 'ZDM' }, { pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-3-3-attack': [
-                {row: [{ pos: 'LF' }, { pos: 'ST' }, { pos: 'RF' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZOM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-3-3-false9': [
-                {row: [{ pos: 'LF' }, { pos: 'ST' }, { pos: 'RF' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '3-5-2': [
-                {row: [{ pos: 'ST' }, { pos: 'ST' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'IV' }, { pos: 'IV' }, { pos: 'IV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-2-3-1': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'LF' }, { pos: 'ZOM' }, { pos: 'RF' }]},
-                {row: [{ pos: 'ZDM' }, { pos: 'ZDM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-2-3-1-wide': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZOM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'ZDM' }, { pos: 'ZDM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-3-2-1': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'ZOM' }, { pos: 'ZOM' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '3-4-3': [
-                {row: [{ pos: 'LF' }, { pos: 'ST' }, { pos: 'RF' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'IV' }, { pos: 'IV' }, { pos: 'IV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '5-3-2': [
-                {row: [{ pos: 'ST' }, { pos: 'ST' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-1-4-1': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'ZDM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-5-1': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '3-4-2-1': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'ZOM' }, { pos: 'ZOM' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'IV' }, { pos: 'IV' }, { pos: 'IV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-1-2-1-2': [
-                {row: [{ pos: 'ST' }, { pos: 'ST' }]},
-                {row: [{ pos: 'ZOM' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'ZDM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-2-2-2': [
-                {row: [{ pos: 'ST' }, { pos: 'ST' }]},
-                {row: [{ pos: 'ZOM' }, { pos: 'ZOM' }]},
-                {row: [{ pos: 'ZDM' }, { pos: 'ZDM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-4-1-1': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'ZOM' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '3-1-4-2': [
-                {row: [{ pos: 'ST' }, { pos: 'ST' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'ZDM' }]},
-                {row: [{ pos: 'IV' }, { pos: 'IV' }, { pos: 'IV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '5-4-1': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-3-1-2': [
-                {row: [{ pos: 'ST' }, { pos: 'ST' }]},
-                {row: [{ pos: 'ZOM' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '3-5-1-1': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'ZOM' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'IV' }, { pos: 'IV' }, { pos: 'IV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '5-2-3': [
-                {row: [{ pos: 'LF' }, { pos: 'ST' }, { pos: 'RF' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-2-4': [
-                {row: [{ pos: 'LF' }, { pos: 'ST' }, { pos: 'ST' }, { pos: 'RF' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '3-3-3-1': [
-                {row: [{ pos: 'ST' }]},
-                {row: [{ pos: 'LF' }, { pos: 'ZOM' }, { pos: 'RF' }]},
-                {row: [{ pos: 'ZM' }, { pos: 'ZM' }, { pos: 'ZM' }]},
-                {row: [{ pos: 'IV' }, { pos: 'IV' }, { pos: 'IV' }]},
-                {row: [{ pos: 'TW' }]}
-            ],
-            '4-1-3-2': [
-                {row: [{ pos: 'ST' }, { pos: 'ST' }]},
-                {row: [{ pos: 'LM' }, { pos: 'ZOM' }, { pos: 'RM' }]},
-                {row: [{ pos: 'ZDM' }]},
-                {row: [{ pos: 'LV' }, { pos: 'IV' }, { pos: 'IV' }, { pos: 'RV' }]},
-                {row: [{ pos: 'TW' }]}
-            ]
-        };
-
-        const positionMap = {
-            'goalkeeper': ['TW'],
-            'defender': ['LV', 'IV', 'RV'],
-            'midfielder': ['ZDM', 'ZM', 'ZOM', 'LM', 'RM'],
-            'forward': ['LF', 'ST', 'RF', 'MS', 'LS', 'RS']
-        };
-
-        function getUsedPlayerIds() {
-            const used = new Set();
-            if (currentSquad.players) {
-                Object.values(currentSquad.players).forEach(id => used.add(id));
-            }
-            benchPlayers.forEach(id => { if (id) used.add(id); });
-            return used;
         }
 
-        let selectedAltPositions = [];
+        function toggleAltPosition(position) {
+            const idx = selectedAltPositions.indexOf(position);
+            if (idx >= 0) {
+                selectedAltPositions.splice(idx, 1);
+            } else {
+                selectedAltPositions.push(position);
+            }
+            renderAltPositionsGrid();
+            renderAltPositionsDisplay();
+        }
 
-        function renderAltPositions() {
+        function renderAltPositionsDisplay() {
             const display = document.getElementById('altPositionsDisplay');
-            display.innerHTML = '';
-            
             if (selectedAltPositions.length === 0) {
-                display.innerHTML = '<div class="alt-position-tag">Keine</div>';
-                return;
+                display.innerHTML = '<div style="color:#999;font-size:0.9em;padding:10px;">Keine alternativen Positionen ausgewählt</div>';
+            } else {
+                display.innerHTML = selectedAltPositions.map(pos => `
+                    <div class="alt-position-tag">
+                        ${pos}
+                        <span class="alt-position-tag-remove" onclick="removeAltPosition('${pos}')">✕</span>
+                    </div>
+                `).join('');
             }
-            
-            selectedAltPositions.forEach(pos => {
-                const tag = document.createElement('div');
-                tag.className = 'alt-position-tag';
-                tag.textContent = pos;
-                display.appendChild(tag);
-            });
         }
 
+        window.removeAltPosition = function(position) {
+            selectedAltPositions = selectedAltPositions.filter(p => p !== position);
+            renderAltPositionsGrid();
+            renderAltPositionsDisplay();
+        };
+
+        document.getElementById('playerPosition').addEventListener('change', function() {
+            selectedAltPositions = selectedAltPositions.filter(p => p !== this.value);
+            renderAltPositionsGrid();
+            renderAltPositionsDisplay();
+        });
+
+        // ==================== SPIELER HINZUFÜGEN/BEARBEITEN ====================
         document.getElementById('playerForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
-            const id = document.getElementById('editPlayerId').value;
-            const name = document.getElementById('playerName').value.trim();
-            const image = document.getElementById('playerImage').value.trim();
-            const position = document.getElementById('playerPosition').value;
-            const rating = parseInt(document.getElementById('playerRating').value);
-            const wikiLink = document.getElementById('playerWikiLink').value;
-            
             const honorsElements = document.querySelectorAll('.honor-text');
             const honors = Array.from(honorsElements).map(el => el.textContent).join('\n');
-
-            const existingPlayer = players.find(p => 
-                p.name.toLowerCase() === name.toLowerCase() && p.id !== id
-            );
             
-            if (existingPlayer) {
-                alert('⚠️ Ein Spieler mit diesem Namen existiert bereits!');
-                return;
-            }
-
             const player = {
-                id: id || Date.now().toString(),
-                name,
-                image,
-                position,
+                id: document.getElementById('editPlayerId').value || Date.now().toString(),
+                name: document.getElementById('playerName').value.trim(),
+                image: document.getElementById('playerImage').value.trim(),
+                position: document.getElementById('playerPosition').value,
                 altPositions: [...selectedAltPositions],
-                rating,
-                wikiLink: wikiLink || '',
+                rating: parseInt(document.getElementById('playerRating').value),
+                wikiLink: document.getElementById('playerWikiLink').value || '',
                 honors: honors || ''
             };
 
-            if (id) {
-                const index = players.findIndex(p => p.id === id);
-                players[index] = player;
+            const existingIndex = players.findIndex(p => p.id === player.id);
+            if (existingIndex >= 0) {
+                players[existingIndex] = player;
+                alert('✅ Spieler aktualisiert!');
             } else {
                 players.push(player);
+                alert('✅ Spieler hinzugefügt!');
             }
 
             localStorage.setItem('players', JSON.stringify(players));
             
+            // Form zurücksetzen
             this.reset();
             document.getElementById('editPlayerId').value = '';
             document.getElementById('playerWikiLink').value = '';
             document.getElementById('honorsContainer').style.display = 'none';
+            document.getElementById('submitBtn').textContent = 'Spieler hinzufügen';
             selectedAltPositions = [];
-            renderAltPositions();
+            renderAltPositionsGrid();
+            renderAltPositionsDisplay();
             
+            // Views aktualisieren
             renderOlymp();
+            renderPositionView(document.querySelector('.position-filter.active')?.dataset.filter || 'goalkeeper');
         });
 
-        // ========== TABS ==========
+        // ==================== TABS ====================
         document.querySelectorAll('.tab').forEach(tab => {
             tab.addEventListener('click', function() {
                 document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                
                 this.classList.add('active');
                 document.getElementById(this.dataset.tab).classList.add('active');
+                
+                // Bei Olymp-Tab: Ranking anzeigen
+                if (this.dataset.tab === 'olymp') {
+                    renderOlymp();
+                }
             });
         });
 
+        // ==================== OLYMP TABS ====================
         document.querySelectorAll('.olymp-tab').forEach(tab => {
             tab.addEventListener('click', function() {
                 document.querySelectorAll('.olymp-tab').forEach(t => t.classList.remove('active'));
@@ -1797,15 +1676,18 @@
                 document.getElementById('olymp-ranking').style.display = target === 'ranking' ? 'block' : 'none';
                 document.getElementById('olymp-position').style.display = target === 'position' ? 'block' : 'none';
 
-                if (target === 'position') {
-                    renderPositionView('goalkeeper');
+                if (target === 'ranking') {
+                    renderOlymp();
+                } else {
+                    renderPositionView(document.querySelector('.position-filter.active').dataset.filter);
                 }
             });
         });
 
-        document.querySelectorAll('#olymp-position .position-filter').forEach(filter => {
+        // ==================== POSITION FILTERS ====================
+        document.querySelectorAll('.position-filter').forEach(filter => {
             filter.addEventListener('click', function() {
-                document.querySelectorAll('#olymp-position .position-filter').forEach(f => f.classList.remove('active'));
+                document.querySelectorAll('.position-filter').forEach(f => f.classList.remove('active'));
                 this.classList.add('active');
                 renderPositionView(this.dataset.filter);
             });
@@ -1820,7 +1702,7 @@
             container.innerHTML = '';
 
             if (sorted.length === 0) {
-                container.innerHTML = '<p style="text-align: center; color: #999;">Keine Spieler in dieser Kategorie.</p>';
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">Keine Spieler in dieser Kategorie vorhanden.</p>';
                 return;
             }
 
@@ -1837,7 +1719,7 @@
                     : 'Keine';
 
                 const wikiLinkHtml = player.wikiLink 
-                    ? `onclick="window.open('${player.wikiLink}', '_blank')"` 
+                    ? `onclick="window.open('${player.wikiLink}', '_blank')" style="cursor:pointer;"` 
                     : '';
 
                 item.innerHTML = `
@@ -1845,7 +1727,7 @@
                     <div class="player-list-info">
                         <div class="player-list-name" ${wikiLinkHtml}>${player.name}</div>
                         <div class="player-list-position">${player.position}</div>
-                        <div class="player-list-altpos">Alt: ${altPosText}</div>
+                        <div class="player-list-altpos">Alternative: ${altPosText}</div>
                         <div class="player-list-rating" style="color: ${tierColor}">${player.rating}</div>
                     </div>
                     <div class="player-list-actions">
@@ -1860,137 +1742,14 @@
             container.appendChild(list);
         }
 
-        function renderOlymp() {
-            const container = document.getElementById('rankingDisplay');
-            container.innerHTML = '';
-
-            const tiers = {
-                elite: players.filter(p => p.rating >= 95 && p.rating <= 99),
-                gold: players.filter(p => p.rating >= 90 && p.rating <= 94),
-                silver: players.filter(p => p.rating >= 85 && p.rating <= 89),
-                bronze: players.filter(p => p.rating >= 80 && p.rating <= 84),
-                champions: players.filter(p => p.rating >= 0 && p.rating <= 79)
-            };
-
-            const tierNames = {
-                elite: 'Elite (95-99)',
-                gold: 'Gold (90-94)',
-                silver: 'Silber (85-89)',
-                bronze: 'Bronze (80-84)',
-                champions: 'Champions League (0-79)'
-            };
-
-            Object.keys(tiers).forEach(tier => {
-                if (tiers[tier].length === 0) return;
-
-                const section = document.createElement('div');
-                section.className = 'tier-section';
-
-                const header = document.createElement('div');
-                header.className = `tier-header tier-${tier}`;
-                header.textContent = tierNames[tier];
-                section.appendChild(header);
-
-                const list = document.createElement('div');
-                list.className = 'player-list';
-
-                tiers[tier].sort((a, b) => b.rating - a.rating).forEach(player => {
-                    const item = document.createElement('div');
-                    item.className = 'player-list-item';
-                    
-                    const tierColor = getTierColor(player.rating);
-                    const altPosText = player.altPositions && player.altPositions.length > 0 
-                        ? player.altPositions.join(', ') 
-                        : 'Keine';
-
-                    const wikiLinkHtml = player.wikiLink 
-                        ? `onclick="window.open('${player.wikiLink}', '_blank')"` 
-                        : '';
-
-                    item.innerHTML = `
-                        <img src="${player.image}" alt="${player.name}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80?text=No+Image'">
-                        <div class="player-list-info">
-                            <div class="player-list-name" ${wikiLinkHtml}>${player.name}</div>
-                            <div class="player-list-position">${player.position}</div>
-                            <div class="player-list-altpos">Alt: ${altPosText}</div>
-                            <div class="player-list-rating" style="color: ${tierColor}">${player.rating}</div>
-                        </div>
-                        <div class="player-list-actions">
-                            <button class="btn-edit" onclick="editPlayer('${player.id}')">✏️ Bearbeiten</button>
-                            <button class="btn-delete" onclick="deletePlayer('${player.id}')">🗑️ Löschen</button>
-                        </div>
-                    `;
-
-                    list.appendChild(item);
-                });
-
-                section.appendChild(list);
-                container.appendChild(section);
-            });
-        }
-
-        function getTierColor(rating) {
-            if (rating >= 95) return '#8B5CF6';
-            if (rating >= 90) return '#D4AF37';
-            if (rating >= 85) return '#C0C0C0';
-            if (rating >= 80) return '#CD7F32';
-            return '#003B7A';
-        }
-
-        window.editPlayer = function(id) {
-            const player = players.find(p => p.id === id);
-            if (!player) return;
-
-            document.getElementById('editPlayerId').value = player.id;
-            document.getElementById('playerName').value = player.name;
-            document.getElementById('playerImage').value = player.image;
-            document.getElementById('playerPosition').value = player.position;
-            document.getElementById('playerRating').value = player.rating;
-            document.getElementById('playerWikiLink').value = player.wikiLink || '';
-            
-            if (player.honors) {
-                document.getElementById('honorsContainer').style.display = 'block';
-                const achievements = player.honors.split('\n').filter(a => a.trim().length > 0);
-                renderHonorsWithTrophies(achievements);
-            }
-            
-            selectedAltPositions = player.altPositions ? [...player.altPositions] : [];
-            renderAltPositions();
-
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.querySelector('.tab[data-tab="ratings"]').classList.add('active');
-            document.getElementById('ratings').classList.add('active');
-
-            document.getElementById('playerForm').scrollIntoView({ behavior: 'smooth' });
-        };
-
-        window.deletePlayer = function(id) {
-            if (!confirm('🗑️ Spieler wirklich löschen?')) return;
-
-            players = players.filter(p => p.id !== id);
-            localStorage.setItem('players', JSON.stringify(players));
-
-            if (currentSquad.players) {
-                Object.keys(currentSquad.players).forEach(slotId => {
-                    if (currentSquad.players[slotId] === id) {
-                        delete currentSquad.players[slotId];
-                    }
-                });
-                localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
-            }
-
-            benchPlayers = benchPlayers.filter(bId => bId !== id);
-            localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
-
-            renderOlymp();
-            renderPositionView(document.querySelector('#olymp-position .position-filter.active').dataset.filter);
-            renderFormation();
-            renderBench();
-        };
-
-        // ========== FORMATION ==========
+        // ==================== FORMATION ====================
         document.getElementById('formationSelect').addEventListener('change', function() {
+            if (Object.keys(currentSquad.players).length > 0) {
+                if (!confirm('Formation ändern? Aktuelle Aufstellung geht verloren!')) {
+                    this.value = currentSquad.formation;
+                    return;
+                }
+            }
             currentSquad.formation = this.value;
             currentSquad.players = {};
             localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
@@ -1998,7 +1757,7 @@
         });
 
         function renderFormation() {
-            const formation = formations[currentSquad.formation || '4-4-2'];
+            const formation = formations[currentSquad.formation];
             const container = document.getElementById('formationDisplay');
             container.innerHTML = '';
 
@@ -2007,15 +1766,13 @@
                 const row = document.createElement('div');
                 row.className = 'formation-row';
 
-                line.row.forEach(slot => {
+                line.forEach(slot => {
                     const slotId = `slot-${slotIndex}`;
-                    const playerId = currentSquad.players ? currentSquad.players[slotId] : null;
+                    const playerId = currentSquad.players[slotId];
                     const player = playerId ? players.find(p => p.id === playerId) : null;
 
                     const slotDiv = document.createElement('div');
                     slotDiv.className = 'player-slot' + (player ? ' filled' : '');
-                    slotDiv.dataset.slotId = slotId;
-                    slotDiv.dataset.position = slot.pos;
 
                     if (player) {
                         slotDiv.style.backgroundImage = `url(${player.image})`;
@@ -2041,28 +1798,26 @@
         }
 
         window.openPlayerModal = function(slotId, position) {
-            const usedIds = getUsedPlayerIds();
+            currentModalSlotId = slotId;
+            currentModalPosition = position;
             
-            const currentPlayerId = currentSquad.players ? currentSquad.players[slotId] : null;
-            if (currentPlayerId) {
-                usedIds.delete(currentPlayerId);
-            }
-
+            const usedIds = new Set(Object.values(currentSquad.players));
             const eligible = players.filter(p => 
                 p.position === position || 
                 (p.altPositions && p.altPositions.includes(position))
             );
 
+            const modalTitle = document.getElementById('modalTitle');
+            modalTitle.textContent = `Spieler für Position ${position} auswählen`;
+
             const modalPlayers = document.getElementById('modalPlayers');
             modalPlayers.innerHTML = '';
 
             if (eligible.length === 0) {
-                modalPlayers.innerHTML = '<p style="text-align: center; color: #999;">Keine passenden Spieler verfügbar.</p>';
+                modalPlayers.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">Keine passenden Spieler verfügbar.<br>Erstelle zuerst Spieler mit der Position ' + position + '!</p>';
             } else {
                 eligible.forEach(player => {
                     const isUsed = usedIds.has(player.id);
-                    const allPositions = [player.position, ...(player.altPositions || [])];
-                    
                     const card = document.createElement('div');
                     card.className = 'modal-player-card' + (isUsed ? ' disabled' : '');
                     
@@ -2070,10 +1825,12 @@
                         card.onclick = () => assignPlayer(slotId, player.id);
                     }
 
+                    const allPositions = [player.position, ...(player.altPositions || [])];
+
                     card.innerHTML = `
-                        <img src="${player.image}" class="modal-player-image" onerror="this.src='https://via.placeholder.com/180?text=No+Image'">
-                        <div class="modal-player-name">${player.name}${isUsed ? ' (bereits in Aufstellung)' : ''}</div>
-                        <div class="modal-player-rating">${player.rating}</div>
+                        <img src="${player.image}" class="modal-player-image" onerror="this.src='https://via.placeholder.com/180?text=?'">
+                        <div class="modal-player-name">${player.name}${isUsed ? ' (in Aufstellung)' : ''}</div>
+                        <div class="modal-player-rating">Rating: ${player.rating}</div>
                         <div class="modal-player-positions">
                             ${allPositions.map(pos => `<span class="modal-position-badge">${pos}</span>`).join('')}
                         </div>
@@ -2087,7 +1844,6 @@
         };
 
         function assignPlayer(slotId, playerId) {
-            if (!currentSquad.players) currentSquad.players = {};
             currentSquad.players[slotId] = playerId;
             localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
             document.getElementById('playerModal').classList.remove('active');
@@ -2095,23 +1851,30 @@
         }
 
         window.removeFromSlot = function(slotId) {
-            if (currentSquad.players && currentSquad.players[slotId]) {
-                delete currentSquad.players[slotId];
-                localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
-                renderFormation();
-            }
+            if (!confirm('Spieler aus Aufstellung entfernen?')) return;
+            delete currentSquad.players[slotId];
+            localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
+            renderFormation();
         };
 
-        document.getElementById('modalClose').addEventListener('click', function() {
+        document.getElementById('modalClose').addEventListener('click', () => {
             document.getElementById('playerModal').classList.remove('active');
         });
 
-        // ========== BENCH ==========
+        // Modal schließen bei Klick außerhalb
+        document.getElementById('playerModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.remove('active');
+            }
+        });
+
+        // ==================== BENCH ====================
         document.getElementById('benchToggle').addEventListener('click', function() {
-            document.getElementById('benchSlots').classList.toggle('active');
-            this.textContent = document.getElementById('benchSlots').classList.contains('active') 
-                ? 'Ersatzbank einklappen' 
-                : 'Ersatzbank aufklappen';
+            const benchSlots = document.getElementById('benchSlots');
+            benchSlots.classList.toggle('active');
+            this.textContent = benchSlots.classList.contains('active') 
+                ? '⬇️ Ersatzbank einklappen' 
+                : '⬆️ Ersatzbank aufklappen (7 Plätze)';
         });
 
         function renderBench() {
@@ -2124,7 +1887,6 @@
 
                 const slot = document.createElement('div');
                 slot.className = 'player-slot' + (player ? ' filled' : '');
-                slot.dataset.benchIndex = i;
 
                 if (player) {
                     slot.style.backgroundImage = `url(${player.image})`;
@@ -2137,7 +1899,7 @@
                         </div>
                     `;
                 } else {
-                    slot.textContent = 'Bank';
+                    slot.textContent = `Bank ${i+1}`;
                     slot.onclick = () => openBenchModal(i);
                 }
 
@@ -2145,61 +1907,64 @@
             }
         }
 
-        window.openBenchModal = function(index) {
-            const usedIds = getUsedPlayerIds();
-            
-            const currentBenchId = benchPlayers[index];
-            if (currentBenchId) {
-                usedIds.delete(currentBenchId);
-            }
+        window.openBenchModal = function(benchIndex) {
+            const usedIds = new Set([...Object.values(currentSquad.players), ...benchPlayers.filter(Boolean)]);
+            const currentBenchId = benchPlayers[benchIndex];
+            if (currentBenchId) usedIds.delete(currentBenchId);
+
+            const modalTitle = document.getElementById('modalTitle');
+            modalTitle.textContent = `Spieler für Ersatzbank Platz ${benchIndex + 1} auswählen`;
 
             const modalPlayers = document.getElementById('modalPlayers');
             modalPlayers.innerHTML = '';
 
             if (players.length === 0) {
-                modalPlayers.innerHTML = '<p style="text-align: center; color: #999;">Keine Spieler verfügbar.</p>';
+                modalPlayers.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">Noch keine Spieler erstellt!</p>';
             } else {
-                players.forEach(player => {
-                    const isUsed = usedIds.has(player.id);
-                    const allPositions = [player.position, ...(player.altPositions || [])];
-                    
-                    const card = document.createElement('div');
-                    card.className = 'modal-player-card' + (isUsed ? ' disabled' : '');
-                    
-                    if (!isUsed) {
-                        card.onclick = () => assignToBench(index, player.id);
-                    }
+                const availablePlayers = players.filter(p => !usedIds.has(p.id) || p.id === currentBenchId);
+                
+                if (availablePlayers.length === 0) {
+                    modalPlayers.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">Alle Spieler bereits in Aufstellung oder Bank verwendet!</p>';
+                } else {
+                    availablePlayers.forEach(player => {
+                        const card = document.createElement('div');
+                        card.className = 'modal-player-card';
+                        card.onclick = () => assignToBench(benchIndex, player.id);
 
-                    card.innerHTML = `
-                        <img src="${player.image}" class="modal-player-image" onerror="this.src='https://via.placeholder.com/180?text=No+Image'">
-                        <div class="modal-player-name">${player.name}${isUsed ? ' (bereits in Aufstellung)' : ''}</div>
-                        <div class="modal-player-rating">${player.rating}</div>
-                        <div class="modal-player-positions">
-                            ${allPositions.map(pos => `<span class="modal-position-badge">${pos}</span>`).join('')}
-                        </div>
-                    `;
+                        const allPositions = [player.position, ...(player.altPositions || [])];
 
-                    modalPlayers.appendChild(card);
-                });
+                        card.innerHTML = `
+                            <img src="${player.image}" class="modal-player-image" onerror="this.src='https://via.placeholder.com/180?text=?'">
+                            <div class="modal-player-name">${player.name}</div>
+                            <div class="modal-player-rating">Rating: ${player.rating}</div>
+                            <div class="modal-player-positions">
+                                ${allPositions.map(pos => `<span class="modal-position-badge">${pos}</span>`).join('')}
+                            </div>
+                        `;
+
+                        modalPlayers.appendChild(card);
+                    });
+                }
             }
 
             document.getElementById('playerModal').classList.add('active');
         };
 
-        function assignToBench(index, playerId) {
-            benchPlayers[index] = playerId;
+        function assignToBench(benchIndex, playerId) {
+            benchPlayers[benchIndex] = playerId;
             localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
             document.getElementById('playerModal').classList.remove('active');
             renderBench();
         }
 
-        window.removeFromBench = function(index) {
-            benchPlayers.splice(index, 1);
+        window.removeFromBench = function(benchIndex) {
+            if (!confirm('Spieler von Bank entfernen?')) return;
+            benchPlayers.splice(benchIndex, 1);
             localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
             renderBench();
         };
 
-        // ========== SQUAD MANAGEMENT ==========
+        // ==================== SQUAD MANAGEMENT ====================
         document.getElementById('saveSquadBtn').addEventListener('click', function() {
             const name = document.getElementById('squadName').value.trim();
             if (!name) {
@@ -2207,55 +1972,72 @@
                 return;
             }
 
-            const squad = {
+            if (Object.keys(currentSquad.players).length === 0) {
+                alert('⚠️ Die Aufstellung ist leer!');
+                return;
+            }
+
+            savedSquads.push({
                 id: Date.now().toString(),
                 name,
-                formation: currentSquad.formation || '4-4-2',
-                players: { ...currentSquad.players },
-                bench: [...benchPlayers]
-            };
+                formation: currentSquad.formation,
+                players: {...currentSquad.players},
+                bench: [...benchPlayers],
+                timestamp: new Date().toLocaleString('de-DE')
+            });
 
-            savedSquads.push(squad);
             localStorage.setItem('savedSquads', JSON.stringify(savedSquads));
             document.getElementById('squadName').value = '';
             renderSavedSquads();
-            alert('✅ Aufstellung erfolgreich gespeichert!');
+            alert('✅ Aufstellung "' + name + '" gespeichert!');
         });
 
         document.getElementById('clearSquadBtn').addEventListener('click', function() {
-            if (!confirm('🗑️ Aktuelle Aufstellung wirklich leeren?')) return;
-            currentSquad = { formation: '4-4-2', players: {} };
+            if (Object.keys(currentSquad.players).length === 0 && benchPlayers.length === 0) {
+                alert('ℹ️ Aufstellung ist bereits leer!');
+                return;
+            }
+            
+            if (!confirm('Wirklich die aktuelle Aufstellung und Bank komplett leeren?')) return;
+            
+            currentSquad = { formation: currentSquad.formation, players: {} };
             benchPlayers = [];
             localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
             localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
             renderFormation();
             renderBench();
+            alert('✅ Aufstellung geleert!');
         });
 
         function renderSavedSquads() {
             const container = document.getElementById('savedSquadsList');
-            container.innerHTML = '';
-
+            
             if (savedSquads.length === 0) {
-                container.innerHTML = '<p style="text-align: center; color: #999; margin-top: 20px;">Keine gespeicherten Aufstellungen.</p>';
+                container.innerHTML = '<p style="text-align:center;color:#999;margin-top:20px;">Noch keine Aufstellungen gespeichert.</p>';
                 return;
             }
+
+            container.innerHTML = '<h4 style="color:#D4AF37;margin:20px 0 15px 0;">💾 Gespeicherte Aufstellungen</h4>';
 
             savedSquads.forEach(squad => {
                 const item = document.createElement('div');
                 item.className = 'saved-squad-item';
-
+                
+                const playerCount = Object.keys(squad.players).length;
+                const benchCount = squad.bench.length;
+                
                 item.innerHTML = `
                     <div class="saved-squad-info">
                         <div class="saved-squad-name">${squad.name}</div>
-                        <div class="saved-squad-formation">Formation: ${squad.formation}</div>
+                        <div class="saved-squad-formation">
+                            ${squad.formation} · ${playerCount} Spieler · ${benchCount} Bank · ${squad.timestamp || ''}
+                        </div>
                     </div>
                     <div class="saved-squad-actions">
-                        <button class="btn btn-secondary" onclick="loadSquad('${squad.id}')">📥 Laden</button>
-                        <button class="btn btn-danger" onclick="deleteSquad('${squad.id}')">🗑️ Löschen</button>
+                        <button style="background:rgba(212,175,55,0.3);color:#D4AF37;" onclick="loadSquad('${squad.id}')">📥 Laden</button>
+                        <button style="background:rgba(220,53,69,0.8);color:#fff;" onclick="deleteSquad('${squad.id}')">🗑️</button>
                     </div>
                 `;
-
                 container.appendChild(item);
             });
         }
@@ -2264,10 +2046,11 @@
             const squad = savedSquads.find(s => s.id === id);
             if (!squad) return;
 
-            currentSquad = {
-                formation: squad.formation,
-                players: { ...squad.players }
-            };
+            if (Object.keys(currentSquad.players).length > 0 || benchPlayers.length > 0) {
+                if (!confirm('Aktuelle Aufstellung wird überschrieben. Fortfahren?')) return;
+            }
+
+            currentSquad = { formation: squad.formation, players: {...squad.players} };
             benchPlayers = [...squad.bench];
 
             localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
@@ -2276,36 +2059,202 @@
             document.getElementById('formationSelect').value = squad.formation;
             renderFormation();
             renderBench();
-            alert(`✅ Aufstellung "${squad.name}" geladen!`);
+            alert('✅ Aufstellung "' + squad.name + '" geladen!');
         };
 
         window.deleteSquad = function(id) {
-            if (!confirm('🗑️ Gespeicherte Aufstellung wirklich löschen?')) return;
+            const squad = savedSquads.find(s => s.id === id);
+            if (!squad) return;
+            
+            if (!confirm('Aufstellung "' + squad.name + '" wirklich löschen?')) return;
+            
             savedSquads = savedSquads.filter(s => s.id !== id);
             localStorage.setItem('savedSquads', JSON.stringify(savedSquads));
             renderSavedSquads();
+            alert('✅ Aufstellung gelöscht!');
         };
 
-        // ========== RESET ==========
+        // ==================== OLYMP / RANKING ====================
+        function renderOlymp() {
+            const container = document.getElementById('rankingDisplay');
+            container.innerHTML = '';
+
+            const tiers = {
+                elite: players.filter(p => p.rating >= 95 && p.rating <= 99),
+                gold: players.filter(p => p.rating >= 90 && p.rating <= 94),
+                silver: players.filter(p => p.rating >= 85 && p.rating <= 89),
+                bronze: players.filter(p => p.rating >= 80 && p.rating <= 84),
+                champions: players.filter(p => p.rating >= 0 && p.rating <= 79)
+            };
+
+            const tierNames = {
+                elite: 'Elite (95-99)',
+                gold: 'Gold (90-94)',
+                silver: 'Silber (85-89)',
+                bronze: 'Bronze (80-84)',
+                champions: 'Champions League (0-79)'
+            };
+
+            if (players.length === 0) {
+                container.innerHTML = '<p style="text-align:center;color:#999;padding:40px;">Noch keine Spieler erstellt.<br>Wechsle zum Tab "Bewertungen" um Spieler hinzuzufügen!</p>';
+                return;
+            }
+
+            Object.keys(tiers).forEach(tier => {
+                if (tiers[tier].length === 0) return;
+
+                const section = document.createElement('div');
+                section.className = 'tier-section';
+
+                const header = document.createElement('div');
+                header.className = `tier-header tier-${tier}`;
+                header.textContent = tierNames[tier];
+                section.appendChild(header);
+
+                const list = document.createElement('div');
+                list.className = 'player-list';
+
+                tiers[tier].sort((a, b) => b.rating - a.rating).forEach(player => {
+                    const item = document.createElement('div');
+                    item.className = 'player-list-item';
+                    
+                    const tierColor = getTierColor(player.rating);
+                    const altPosText = player.altPositions && player.altPositions.length > 0 
+                        ? player.altPositions.join(', ') 
+                        : 'Keine';
+
+                    const wikiLinkHtml = player.wikiLink 
+                        ? `onclick="window.open('${player.wikiLink}', '_blank')" style="cursor:pointer;"` 
+                        : '';
+
+                    item.innerHTML = `
+                        <img src="${player.image}" alt="${player.name}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80?text=?'">
+                        <div class="player-list-info">
+                            <div class="player-list-name" ${wikiLinkHtml}>${player.name}</div>
+                            <div class="player-list-position">${player.position}</div>
+                            <div class="player-list-altpos">Alternative: ${altPosText}</div>
+                            <div class="player-list-rating" style="color: ${tierColor}">${player.rating}</div>
+                        </div>
+                        <div class="player-list-actions">
+                            <button class="btn-edit" onclick="editPlayer('${player.id}')">✏️ Bearbeiten</button>
+                            <button class="btn-delete" onclick="deletePlayer('${player.id}')">🗑️ Löschen</button>
+                        </div>
+                    `;
+
+                    list.appendChild(item);
+                });
+
+                section.appendChild(list);
+                container.appendChild(section);
+            });
+        }
+
+        function getTierColor(rating) {
+            if (rating >= 95) return '#8B5CF6'; // Elite - Lila
+            if (rating >= 90) return '#D4AF37'; // Gold
+            if (rating >= 85) return '#C0C0C0'; // Silber
+            if (rating >= 80) return '#CD7F32'; // Bronze
+            return '#003B7A'; // Champions League - Blau
+        }
+
+        // ==================== EDIT & DELETE ====================
+        window.editPlayer = function(id) {
+            const player = players.find(p => p.id === id);
+            if (!player) return;
+
+            // Formular füllen
+            document.getElementById('editPlayerId').value = player.id;
+            document.getElementById('playerName').value = player.name;
+            document.getElementById('playerImage').value = player.image;
+            document.getElementById('playerPosition').value = player.position;
+            document.getElementById('playerRating').value = player.rating;
+            document.getElementById('playerWikiLink').value = player.wikiLink || '';
+            
+            // Alternative Positionen setzen
+            selectedAltPositions = player.altPositions ? [...player.altPositions] : [];
+            renderAltPositionsGrid();
+            renderAltPositionsDisplay();
+            
+            // Erfolge anzeigen
+            if (player.honors) {
+                document.getElementById('honorsContainer').style.display = 'block';
+                const achievements = player.honors.split('\n').filter(a => a.trim().length > 0);
+                renderHonors(achievements);
+            }
+            
+            // Submit Button Text ändern
+            document.getElementById('submitBtn').textContent = 'Spieler aktualisieren';
+
+            // Zu Bewertungs-Tab wechseln
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector('.tab[data-tab="ratings"]').classList.add('active');
+            document.getElementById('ratings').classList.add('active');
+
+            // Zum Formular scrollen
+            document.getElementById('playerForm').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        window.deletePlayer = function(id) {
+            const player = players.find(p => p.id === id);
+            if (!player) return;
+            
+            if (!confirm(`Spieler "${player.name}" wirklich löschen?\n\nDies entfernt ihn auch aus allen Aufstellungen!`)) return;
+
+            // Aus players entfernen
+            players = players.filter(p => p.id !== id);
+            localStorage.setItem('players', JSON.stringify(players));
+
+            // Aus aktueller Aufstellung entfernen
+            Object.keys(currentSquad.players).forEach(slotId => {
+                if (currentSquad.players[slotId] === id) {
+                    delete currentSquad.players[slotId];
+                }
+            });
+            localStorage.setItem('currentSquad', JSON.stringify(currentSquad));
+
+            // Aus Bank entfernen
+            benchPlayers = benchPlayers.filter(bId => bId !== id);
+            localStorage.setItem('benchPlayers', JSON.stringify(benchPlayers));
+
+            // Views aktualisieren
+            renderOlymp();
+            renderPositionView(document.querySelector('.position-filter.active')?.dataset.filter || 'goalkeeper');
+            renderFormation();
+            renderBench();
+            
+            alert('✅ Spieler gelöscht!');
+        };
+
+        // ==================== RESET ====================
         document.getElementById('resetAllBtn').addEventListener('click', function() {
-            if (!confirm('⚠️ ACHTUNG! Alle Daten werden unwiderruflich gelöscht. Fortfahren?')) return;
-            if (!confirm('🚨 LETZTE WARNUNG! Wirklich ALLES löschen?')) return;
-
+            if (!confirm('⚠️ ACHTUNG!\n\nAlle Daten werden unwiderruflich gelöscht:\n• Alle Spieler\n• Alle Aufstellungen\n• Die Ersatzbank\n\nWirklich fortfahren?')) return;
+            if (!confirm('🚨 LETZTE WARNUNG!\n\nDies kann NICHT rückgängig gemacht werden!')) return;
+            
             localStorage.clear();
-            players = [];
-            currentSquad = {};
-            savedSquads = [];
-            benchPlayers = [];
-
             location.reload();
         });
 
-        // ========== INIT ==========
-        renderOlymp();
-        renderFormation();
-        renderBench();
-        renderSavedSquads();
-        document.getElementById('formationSelect').value = currentSquad.formation || '4-4-2';
+        // ==================== INIT ====================
+        function init() {
+            console.log('🔄 Initialisiere App...');
+            console.log('📊 Spieler geladen:', players.length);
+            console.log('🏆 Gespeicherte Aufstellungen:', savedSquads.length);
+            
+            renderFormation();
+            renderBench();
+            renderSavedSquads();
+            renderOlymp();
+            renderAltPositionsGrid();
+            renderAltPositionsDisplay();
+            
+            document.getElementById('formationSelect').value = currentSquad.formation;
+            
+            console.log('✅ App bereit!');
+        }
+
+        // App starten
+        init();
     </script>
 </body>
 </html>
