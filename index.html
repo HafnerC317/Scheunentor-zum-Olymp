@@ -215,6 +215,37 @@
             transform: scale(1.05);
         }
 
+        /* ==================== NOTIFICATION BADGE ==================== */
+        .notification-badge {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: #fff;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 9998;
+            animation: pulse 2s infinite;
+        }
+
+        .notification-badge:hover {
+            transform: scale(1.05);
+        }
+
+        .notification-badge.hidden {
+            display: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 5px 20px rgba(239, 68, 68, 0.5); }
+            50% { box-shadow: 0 5px 30px rgba(239, 68, 68, 0.8); }
+        }
+
         header {
             background: rgba(212, 175, 55, 0.1);
             backdrop-filter: blur(10px);
@@ -313,6 +344,11 @@
             outline: none;
             border-color: #D4AF37;
             box-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        input:disabled, select:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         select {
@@ -470,9 +506,28 @@
             border: 2px solid rgba(212, 175, 55, 0.5);
         }
 
+        .btn-share {
+            background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+            color: #fff;
+            margin-top: 10px;
+        }
+
+        .btn-share:hover {
+            box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4);
+        }
+
         .btn-danger {
             background: rgba(220, 53, 69, 0.8);
             color: #fff;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-group .btn {
+            flex: 1;
         }
 
         .alt-positions-container {
@@ -507,6 +562,11 @@
             background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
             color: #0a0a0a;
             border-color: #D4AF37;
+        }
+
+        .alt-position-option.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
 
         .alt-positions-selected {
@@ -797,6 +857,64 @@
             padding: 3px 8px;
             border-radius: 4px;
             font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        /* ==================== RATING MODAL ==================== */
+        .rating-modal-content {
+            max-width: 600px;
+        }
+
+        .rating-player-preview {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .rating-player-image {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 3px solid #D4AF37;
+            margin-bottom: 15px;
+        }
+
+        .rating-player-name {
+            color: #D4AF37;
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .rating-player-position {
+            color: #999;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+
+        .rating-info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .rating-info-title {
+            color: #3B82F6;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+
+        .rating-info-text {
+            color: #999;
+            font-size: 0.95em;
+        }
+
+        .rating-creator {
+            color: #D4AF37;
             font-weight: bold;
         }
 
@@ -1184,6 +1302,10 @@
             .login-title {
                 font-size: 1.8em;
             }
+
+            .button-group {
+                flex-direction: column;
+            }
         }
     </style>
 </head>
@@ -1205,6 +1327,11 @@
                 </button>
             </div>
         </div>
+    </div>
+
+    <!-- NOTIFICATION BADGE -->
+    <div class="notification-badge hidden" id="notificationBadge" onclick="openSharedPlayerModal()">
+        🔔 Neuer Spieler!
     </div>
 
     <div class="container" id="mainApp" style="display: none;">
@@ -1282,7 +1409,10 @@
                     <input type="number" id="playerRating" min="0" max="99" required placeholder="z.B. 95">
                 </div>
 
-                <button type="submit" class="btn" id="submitBtn">Spieler hinzufügen</button>
+                <div class="button-group">
+                    <button type="submit" class="btn" id="submitBtn">Spieler hinzufügen</button>
+                    <button type="button" class="btn btn-share" id="shareBtn" style="display: none;">📤 Spieler teilen</button>
+                </div>
             </form>
 
             <div class="reset-container">
@@ -1364,6 +1494,33 @@
         </div>
     </div>
 
+    <!-- RATING MODAL -->
+    <div class="modal" id="ratingModal">
+        <div class="modal-content rating-modal-content">
+            <div class="modal-header">
+                <div class="modal-title">⚽ Spieler bewerten</div>
+                <button class="modal-close" onclick="closeRatingModal()">✕</button>
+            </div>
+            
+            <div class="rating-player-preview" id="ratingPreview"></div>
+            
+            <div class="rating-info">
+                <div class="rating-info-title">ℹ️ Wie es funktioniert</div>
+                <div class="rating-info-text">
+                    <span class="rating-creator" id="ratingCreatorName"></span> hat diesen Spieler geteilt.<br>
+                    Bewerte ihn mit deinem Rating. Der Durchschnitt beider Ratings wird aufgerundet und im Olymp gespeichert.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="sharedPlayerRating">Dein Rating (0-99) *</label>
+                <input type="number" id="sharedPlayerRating" min="0" max="99" required placeholder="z.B. 90">
+            </div>
+
+            <button class="btn" onclick="submitSharedRating()">✅ Rating abgeben</button>
+        </div>
+    </div>
+
     <script>
         console.log('🚀 Scheunentor zum Olymp - App startet...');
 
@@ -1372,12 +1529,14 @@
         
         // ==================== GLOBALS ====================
         let players = JSON.parse(localStorage.getItem('players') || '[]');
+        let sharedPlayers = JSON.parse(localStorage.getItem('sharedPlayers') || '[]');
         let currentSquad = {};
         let savedSquads = [];
         let benchPlayers = [];
         let selectedAltPositions = [];
         let currentModalSlotId = null;
         let currentModalPosition = null;
+        let currentSharedPlayer = null;
 
         // ==================== LOGIN/LOGOUT ====================
         window.login = function(username) {
@@ -1385,6 +1544,7 @@
             localStorage.setItem('currentUser', username);
             loadUserData();
             showMainApp();
+            checkForSharedPlayers();
         };
 
         window.logout = function() {
@@ -1439,6 +1599,110 @@
             const savedCount = savedSquads.length;
             userStats.textContent = `${squadCount} Spieler in Aufstellung · ${savedCount} gespeicherte Aufstellungen`;
         }
+
+        // ==================== SHARED PLAYERS ====================
+        function checkForSharedPlayers() {
+            const pendingPlayers = sharedPlayers.filter(p => p.targetUser === currentUser && !p.rated);
+            if (pendingPlayers.length > 0) {
+                document.getElementById('notificationBadge').classList.remove('hidden');
+            } else {
+                document.getElementById('notificationBadge').classList.add('hidden');
+            }
+        }
+
+        window.openSharedPlayerModal = function() {
+            const pendingPlayers = sharedPlayers.filter(p => p.targetUser === currentUser && !p.rated);
+            
+            if (pendingPlayers.length === 0) {
+                alert('Keine geteilten Spieler vorhanden!');
+                return;
+            }
+
+            currentSharedPlayer = pendingPlayers[0];
+            
+            const preview = document.getElementById('ratingPreview');
+            const creatorName = currentSharedPlayer.createdBy === 'cilian' ? 'Cilian' : 'Jan';
+            
+            document.getElementById('ratingCreatorName').textContent = creatorName;
+            
+            preview.innerHTML = `
+                <img src="${currentSharedPlayer.image}" class="rating-player-image" onerror="this.src='https://via.placeholder.com/200?text=?'">
+                <div class="rating-player-name">${currentSharedPlayer.name}</div>
+                <div class="rating-player-position">${currentSharedPlayer.position}</div>
+            `;
+
+            // Erfolge anzeigen
+            if (currentSharedPlayer.honors && currentSharedPlayer.honors.trim().length > 0) {
+                const achievements = currentSharedPlayer.honors.split('\n').filter(a => a.trim().length > 0);
+                if (achievements.length > 0) {
+                    const honorsHtml = `
+                        <div class="form-group">
+                            <label>🏆 Titel & Auszeichnungen</label>
+                            <div class="honors-display" id="ratingHonorsDisplay"></div>
+                        </div>
+                    `;
+                    preview.insertAdjacentHTML('afterend', honorsHtml);
+                    
+                    // Render honors in modal
+                    const container = document.getElementById('ratingHonorsDisplay');
+                    renderHonorsInContainer(achievements, container);
+                }
+            }
+
+            document.getElementById('sharedPlayerRating').value = '';
+            document.getElementById('ratingModal').classList.add('active');
+        };
+
+        window.submitSharedRating = function() {
+            const userRating = parseInt(document.getElementById('sharedPlayerRating').value);
+            
+            if (isNaN(userRating) || userRating < 0 || userRating > 99) {
+                alert('⚠️ Bitte ein Rating zwischen 0 und 99 eingeben!');
+                return;
+            }
+
+            // Durchschnitt berechnen und aufrunden
+            const creatorRating = currentSharedPlayer.rating;
+            const average = (creatorRating + userRating) / 2;
+            const finalRating = Math.ceil(average);
+
+            // Spieler erstellen
+            const player = {
+                id: Date.now().toString(),
+                name: currentSharedPlayer.name,
+                image: currentSharedPlayer.image,
+                position: currentSharedPlayer.position,
+                altPositions: currentSharedPlayer.altPositions || [],
+                rating: finalRating,
+                wikiLink: currentSharedPlayer.wikiLink || '',
+                honors: currentSharedPlayer.honors || '',
+                ratedBy: {
+                    [currentSharedPlayer.createdBy]: creatorRating,
+                    [currentUser]: userRating
+                }
+            };
+
+            players.push(player);
+            localStorage.setItem('players', JSON.stringify(players));
+
+            // Shared player als rated markieren
+            const sharedIndex = sharedPlayers.findIndex(p => p.id === currentSharedPlayer.id);
+            if (sharedIndex >= 0) {
+                sharedPlayers.splice(sharedIndex, 1);
+                localStorage.setItem('sharedPlayers', JSON.stringify(sharedPlayers));
+            }
+
+            closeRatingModal();
+            checkForSharedPlayers();
+            renderOlymp();
+            
+            alert(`✅ Spieler hinzugefügt!\n\n${currentSharedPlayer.createdBy === 'cilian' ? 'Cilian' : 'Jan'}: ${creatorRating}\n${currentUser === 'cilian' ? 'Cilian' : 'Jan'}: ${userRating}\nDurchschnitt: ${average.toFixed(1)} → ${finalRating}`);
+        };
+
+        window.closeRatingModal = function() {
+            document.getElementById('ratingModal').classList.remove('active');
+            currentSharedPlayer = null;
+        };
 
         // ==================== FORMATIONEN ====================
         const formations = {
@@ -1675,6 +1939,9 @@
                 extractHonors(content);
                 
                 document.getElementById('playerRating').focus();
+                
+                // Show share button
+                document.getElementById('shareBtn').style.display = 'block';
             } catch (err) {
                 console.error('Detail-Laden Fehler:', err);
             }
@@ -1738,6 +2005,10 @@
 
         function renderHonors(achievements) {
             const container = document.getElementById('honorsDisplay');
+            renderHonorsInContainer(achievements, container);
+        }
+
+        function renderHonorsInContainer(achievements, container) {
             container.innerHTML = '';
             
             if (typeof achievements === 'string') {
@@ -1889,7 +2160,55 @@
             renderAltPositionsDisplay();
         });
 
-        // ==================== SPIELER HINZUFÜGEN/BEARBEITEN ====================
+        // ==================== SHARE BUTTON ====================
+        document.getElementById('shareBtn').addEventListener('click', function() {
+            const name = document.getElementById('playerName').value.trim();
+            const image = document.getElementById('playerImage').value.trim();
+            const position = document.getElementById('playerPosition').value;
+            const rating = parseInt(document.getElementById('playerRating').value);
+            const wikiLink = document.getElementById('playerWikiLink').value || '';
+            
+            if (!name || !image || !position || isNaN(rating)) {
+                alert('⚠️ Bitte alle Felder ausfüllen!');
+                return;
+            }
+
+            const honorsElements = document.querySelectorAll('.honor-text');
+            const honors = Array.from(honorsElements).map(el => el.textContent).join('\n');
+
+            const targetUser = currentUser === 'cilian' ? 'jan' : 'cilian';
+
+            const sharedPlayer = {
+                id: Date.now().toString(),
+                name,
+                image,
+                position,
+                altPositions: [...selectedAltPositions],
+                rating,
+                wikiLink,
+                honors,
+                createdBy: currentUser,
+                targetUser,
+                rated: false
+            };
+
+            sharedPlayers.push(sharedPlayer);
+            localStorage.setItem('sharedPlayers', JSON.stringify(sharedPlayers));
+
+            alert(`✅ Spieler "${name}" wurde mit ${targetUser === 'cilian' ? 'Cilian' : 'Jan'} geteilt!\n\nSobald ${targetUser === 'cilian' ? 'er' : 'er'} sich einloggt, kann ${targetUser === 'cilian' ? 'er' : 'er'} den Spieler bewerten.`);
+
+            // Form zurücksetzen
+            document.getElementById('playerForm').reset();
+            document.getElementById('editPlayerId').value = '';
+            document.getElementById('playerWikiLink').value = '';
+            document.getElementById('honorsContainer').style.display = 'none';
+            document.getElementById('shareBtn').style.display = 'none';
+            selectedAltPositions = [];
+            renderAltPositionsGrid();
+            renderAltPositionsDisplay();
+        });
+
+        // ==================== SPIELER HINZUFÜGEN (SOLO) ====================
         document.getElementById('playerForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
@@ -1923,6 +2242,7 @@
             document.getElementById('playerWikiLink').value = '';
             document.getElementById('honorsContainer').style.display = 'none';
             document.getElementById('submitBtn').textContent = 'Spieler hinzufügen';
+            document.getElementById('shareBtn').style.display = 'none';
             selectedAltPositions = [];
             renderAltPositionsGrid();
             renderAltPositionsDisplay();
@@ -2468,6 +2788,7 @@
             }
             
             document.getElementById('submitBtn').textContent = 'Spieler aktualisieren';
+            document.getElementById('shareBtn').style.display = 'none';
 
             document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -2534,6 +2855,7 @@
         if (currentUser) {
             loadUserData();
             showMainApp();
+            checkForSharedPlayers();
         }
     </script>
 </body>
