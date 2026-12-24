@@ -207,29 +207,6 @@
             font-size: 0.9em;
         }
 
-        .info-box {
-            background: rgba(212, 175, 55, 0.1);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 20px;
-        }
-
-        .info-box h4 {
-            color: #D4AF37;
-            margin-bottom: 10px;
-        }
-
-        .info-box ul {
-            list-style: none;
-            padding-left: 0;
-        }
-
-        .info-box li {
-            padding: 5px 0;
-            color: #ccc;
-        }
-
         .btn {
             padding: 12px 30px;
             background: linear-gradient(135deg, #D4AF37 0%, #F4D03F 100%);
@@ -277,90 +254,6 @@
         .tier-silver { background: linear-gradient(135deg, #C0C0C0 0%, #E8E8E8 100%); color: #0a0a0a; }
         .tier-bronze { background: linear-gradient(135deg, #CD7F32 0%, #E69858 100%); }
         .tier-champions { background: linear-gradient(135deg, #003B7A 0%, #005BAA 100%); }
-
-        .player-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px;
-        }
-
-        .player-card {
-            background: rgba(26, 20, 16, 0.8);
-            border: 2px solid rgba(212, 175, 55, 0.3);
-            border-radius: 15px;
-            padding: 20px;
-            transition: all 0.3s;
-        }
-
-        .player-card:hover {
-            border-color: #D4AF37;
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
-        }
-
-        .player-image {
-            width: 100%;
-            height: 250px;
-            object-fit: cover;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            border: 2px solid #D4AF37;
-        }
-
-        .player-name {
-            font-size: 1.3em;
-            color: #D4AF37;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-
-        .player-rating {
-            font-size: 2em;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        .player-positions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            margin-bottom: 15px;
-        }
-
-        .position-badge {
-            background: rgba(212, 175, 55, 0.3);
-            color: #D4AF37;
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 0.9em;
-            border: 1px solid rgba(212, 175, 55, 0.5);
-        }
-
-        .player-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .player-actions button {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.3s;
-        }
-
-        .btn-edit {
-            background: rgba(212, 175, 55, 0.3);
-            color: #D4AF37;
-            border: 1px solid rgba(212, 175, 55, 0.5);
-        }
-
-        .btn-delete {
-            background: rgba(220, 53, 69, 0.8);
-            color: #fff;
-        }
 
         .formation-selector {
             margin-bottom: 20px;
@@ -805,20 +698,6 @@
             border-radius: 5px;
             font-size: 0.9em;
             border: 1px solid rgba(212, 175, 55, 0.5);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .alt-position-remove {
-            cursor: pointer;
-            font-weight: bold;
-            color: #ff6b6b;
-            transition: color 0.3s;
-        }
-
-        .alt-position-remove:hover {
-            color: #ff0000;
         }
 
         .player-list {
@@ -909,6 +788,17 @@
             transition: all 0.3s;
         }
 
+        .btn-edit {
+            background: rgba(212, 175, 55, 0.3);
+            color: #D4AF37;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-delete {
+            background: rgba(220, 53, 69, 0.8);
+            color: #fff;
+        }
+
         @media (max-width: 768px) {
             .player-list-item {
                 flex-direction: column;
@@ -975,14 +865,14 @@
                 <input type="hidden" id="playerWikiLink">
                 
                 <div class="form-group">
-                    <label for="playerName">Spielername * (Wikipedia-Suche)</label>
+                    <label for="playerName">Spielername * (Wikipedia-Suche - nur Fußballer)</label>
                     <input type="text" id="playerName" required placeholder="z.B. Lionel Messi" autocomplete="off">
                     <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
                 </div>
 
                 <div class="form-group">
                     <label for="playerImage">Bild-URL * (automatisch aus Wikipedia)</label>
-                    <input type="url" id="playerImage" required placeholder="https://" readonly>
+                    <input type="url" id="playerImage" required placeholder="Wird automatisch geladen...">
                 </div>
 
                 <div class="form-group">
@@ -1164,8 +1054,8 @@
                 
                 currentAutocompleteRequest = new AbortController();
                 
-                // 🔥 DEUTSCHE WIKIPEDIA MIT "Fußballspieler" FILTER
-                const searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query + ' Fußballspieler')}&limit=10&namespace=0&format=json&origin=*`;
+                // 🔥 NORMALE SUCHE (ohne "Fußballspieler" im Query)
+                const searchUrl = `https://de.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=20&namespace=0&format=json&origin=*`;
                 
                 console.log('🔍 Wikipedia-Suche:', query);
                 
@@ -1181,15 +1071,39 @@
                 console.log('✅ Wikipedia Response:', data);
                 
                 if (data[1].length === 0) {
-                    showAutocompleteMessage(`💡 Keine Fußballer für "${query}" gefunden.`);
+                    showAutocompleteMessage(`💡 Keine Ergebnisse für "${query}" gefunden.`);
                     return;
                 }
                 
-                const players = data[1].map((name, index) => ({
-                    name: name,
-                    description: data[2][index] || '',
-                    url: data[3][index] || ''
-                }));
+                // 🎯 FILTER: NUR FUßBALLER
+                const footballKeywords = [
+                    'fußball', 'fussball', 'football', 'soccer',
+                    'stürmer', 'mittelfeld', 'verteidiger', 'torwart', 'torhüter',
+                    'striker', 'midfielder', 'defender', 'goalkeeper',
+                    'fifa', 'uefa', 'champions league', 'bundesliga', 'premier league',
+                    'nationalmannschaft', 'verein', 'club', 'fc ', 'bvb', 'fcb',
+                    'spieler', 'fußballspieler', 'trainer', 'coach'
+                ];
+                
+                const players = data[1]
+                    .map((name, index) => ({
+                        name: name,
+                        description: (data[2][index] || '').toLowerCase(),
+                        url: data[3][index] || ''
+                    }))
+                    .filter(player => {
+                        // Prüfe, ob die Beschreibung Fußball-Begriffe enthält
+                        return footballKeywords.some(keyword => 
+                            player.description.includes(keyword)
+                        );
+                    });
+                
+                console.log('⚽ Gefilterte Fußballer:', players);
+                
+                if (players.length === 0) {
+                    showAutocompleteMessage(`💡 Keine Fußballer für "${query}" gefunden.`);
+                    return;
+                }
                 
                 showWikipediaSuggestions(players);
                 
@@ -1405,7 +1319,7 @@
             dropdown.innerHTML = '';
         }
 
-        // ========== REST DES CODES (UNVERÄNDERT) ==========
+        // ========== REST DES CODES ==========
         (function migrateOldPlayers() {
             const players = JSON.parse(localStorage.getItem('players') || '[]');
             let migrated = false;
@@ -1633,10 +1547,15 @@
             const display = document.getElementById('altPositionsDisplay');
             display.innerHTML = '';
             
+            if (selectedAltPositions.length === 0) {
+                display.innerHTML = '<div class="alt-position-tag">Keine</div>';
+                return;
+            }
+            
             selectedAltPositions.forEach(pos => {
                 const tag = document.createElement('div');
                 tag.className = 'alt-position-tag';
-                tag.innerHTML = `${pos}`;
+                tag.textContent = pos;
                 display.appendChild(tag);
             });
         }
