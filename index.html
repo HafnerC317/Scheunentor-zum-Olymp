@@ -2311,23 +2311,19 @@ function mapPositionToAbbreviation(positionText) {
     
     const text = positionText.toLowerCase().trim();
     
-    // Torwart
-    if (text.includes('torwart') || text.includes('torhüter') || text.includes('keeper') || text.includes('goalkeeper')) {
-        return 'TW';
+    // Priorisiere Stürmer-Positionen ZUERST (häufiger als TW)
+    // Sturm
+    if (text.includes('linksaußen') || text.includes('linker flügel')) {
+        return 'LF';
     }
-    
-    // Verteidiger
-    if (text.includes('innenverteidiger') || text.includes('abwehrspieler')) {
-        return 'IV';
+    if (text.includes('rechtsaußen') || text.includes('rechter flügel')) {
+        return 'RF';
     }
-    if (text.includes('linksverteidiger') || text.includes('linker verteidiger')) {
-        return 'LV';
+    if (text.includes('mittelstürmer') || text.includes('stoßstürmer')) {
+        return 'MS';
     }
-    if (text.includes('rechtsverteidiger') || text.includes('rechter verteidiger')) {
-        return 'RV';
-    }
-    if (text.includes('verteidiger') || text.includes('abwehr')) {
-        return 'IV';
+    if (text.includes('stürmer') || text.includes('angreifer')) {
+        return 'ST';
     }
     
     // Mittelfeld
@@ -2347,23 +2343,31 @@ function mapPositionToAbbreviation(positionText) {
         return 'ZM';
     }
     
-    // Sturm
-    if (text.includes('linksaußen') || text.includes('linker flügel')) {
-        return 'LF';
+    // Verteidiger
+    if (text.includes('innenverteidiger') || text.includes('abwehrspieler')) {
+        return 'IV';
     }
-    if (text.includes('rechtsaußen') || text.includes('rechter flügel')) {
-        return 'RF';
+    if (text.includes('linksverteidiger') || text.includes('linker verteidiger')) {
+        return 'LV';
     }
-    if (text.includes('mittelstürmer') || text.includes('stoßstürmer')) {
-        return 'MS';
+    if (text.includes('rechtsverteidiger') || text.includes('rechter verteidiger')) {
+        return 'RV';
     }
-    if (text.includes('stürmer') || text.includes('angreifer')) {
-        return 'ST';
+    if (text.includes('verteidiger') || text.includes('abwehr')) {
+        return 'IV';
+    }
+    
+    // Torwart - NUR wenn ganz explizit
+    if (text.match(/^(torwart|torhüter|goalkeeper|keeper)$/i) || 
+        text.includes('als torwart') || 
+        text.includes('als torhüter')) {
+        return 'TW';
     }
     
     // Fallback
     return 'ST';
 }
+
 
 
         async function selectPlayer(title, url) {
