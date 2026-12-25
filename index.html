@@ -1271,190 +1271,423 @@
             color: #fff;
         }
 
-        @media (max-width: 768px) {
-            .container {
-                padding: 10px;
+              @media (max-width: 768px) {
+            body { padding: 10px; }
+            
+            .container { 
+                padding: 15px; 
+                max-width: 100%;
             }
-
-            h1 {
-                font-size: 1.5em;
+            
+            header { 
+                padding: 15px;
+                flex-direction: column;
+                gap: 10px;
             }
-
-            .tab {
-                min-width: 90px;
-                padding: 12px 15px;
+            
+            .logo { 
+                width: 50px; 
+                height: 50px; 
+            }
+            
+            h1 { 
+                font-size: 1.3em;
+                text-align: center;
+            }
+            
+            .tabs { 
+                flex-direction: column; 
+                gap: 8px;
+            }
+            
+            .tab { 
+                width: 100%; 
+                font-size: 0.9em;
+                padding: 12px;
+            }
+            
+            /* Login Screen Mobile */
+            .login-logo { 
+                width: 80px; 
+                height: 80px; 
+            }
+            
+            .login-title { 
+                font-size: 1.5em; 
+            }
+            
+            .login-buttons { 
+                flex-direction: column; 
+                width: 100%;
+            }
+            
+            .login-btn { 
+                width: 100%; 
+                font-size: 1em;
+            }
+            
+            /* User Info Mobile */
+            .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 12px;
+            }
+            
+            .user-details {
+                width: 100%;
+            }
+            
+            .user-stats {
+                font-size: 0.75em;
+                word-break: break-word;
+            }
+            
+            .logout-btn {
+                width: 100%;
+                margin-top: 5px;
+            }
+            
+            /* Form Mobile */
+            .form-group {
+                margin-bottom: 15px;
+            }
+            
+            .form-group label {
                 font-size: 0.9em;
             }
+            
+            .form-group input,
+            .form-group select {
+                font-size: 16px; /* Verhindert Zoom auf iOS */
+                padding: 12px;
+            }
+            
+            /* Autocomplete Mobile */
+            .autocomplete-dropdown {
+                max-height: 300px;
+                font-size: 0.9em;
+            }
+            
+            .autocomplete-item {
+                padding: 10px;
+            }
+            
+            .autocomplete-item-image {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .autocomplete-item-name {
+                font-size: 0.95em;
+            }
+            
+            .autocomplete-item-description {
+                font-size: 0.75em;
+            }
+            
+            /* Alternative Positionen Mobile */
+            .alt-positions-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+            
+            .alt-position-option {
+                padding: 10px 5px;
+                font-size: 0.85em;
+            }
+            
+            .alt-positions-selected {
+                gap: 6px;
+            }
+            
+            .alt-position-tag {
+                font-size: 0.85em;
+                padding: 6px 10px;
+            }
+            
+            /* Honors Mobile */
+            .honors-display {
+                gap: 8px;
+            }
+            
+            .honor-item {
+                padding: 8px;
+            }
+            
+            .honor-trophy {
+                font-size: 1.3em;
+            }
+            
+            .honor-count {
+                font-size: 0.75em;
+            }
+            
+            .honor-text {
+                font-size: 0.8em;
+            }
+            
+            /* Buttons Mobile */
+            .button-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+                padding: 14px;
+                font-size: 1em;
+            }
+            
+            /* Formation Mobile */
+            .field {
+                height: auto;
+                min-height: 500px;
+                padding: 15px 10px;
+            }
+            
+            .formation-row {
+                gap: 8px;
+                margin: 10px 0;
+            }
+            
+            .player-slot {
+                width: 70px;
+                height: 70px;
+                font-size: 0.7em;
+            }
+            
+            .slot-rating {
+                width: 24px;
+                height: 24px;
+                font-size: 0.7em;
+                top: 3px;
+                right: 3px;
+            }
+            
+            .player-slot-info {
+                font-size: 0.65em;
+                padding: 2px;
+            }
+            
+            .slot-actions {
+                bottom: -30px;
+                gap: 4px;
+            }
+            
+            .slot-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 0.8em;
+            }
+            
+            /* Bench Mobile */
+            .bench-toggle {
+                font-size: 0.95em;
+                padding: 12px;
+            }
+            
+            .bench-slots {
+                grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+                gap: 10px;
+                padding: 15px 10px;
+            }
+            
+            /* Squad Management Mobile */
+            .squad-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .saved-squad-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 12px;
+            }
+            
+            .saved-squad-actions {
+                width: 100%;
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .saved-squad-actions button {
+                width: 100%;
+                padding: 10px;
+            }
+            
+            /* Olymp Tabs Mobile */
+            .olymp-tabs {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .olymp-tab {
+                width: 100%;
+                padding: 12px;
+            }
+            
+            .position-filters {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            
+            .position-filter {
+                padding: 10px 8px;
+                font-size: 0.85em;
+            }
+            
+            /* Player List Mobile */
+            .player-list-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 12px;
+            }
+            
+            .player-list-image {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .player-list-info {
+                width: 100%;
+            }
+            
+            .player-list-name {
+                font-size: 1em;
+            }
+            
+            .player-list-rating {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                font-size: 1.3em;
+            }
+            
+            .player-list-actions {
+                width: 100%;
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .player-list-actions button {
+                width: 100%;
+                padding: 10px;
+            }
+            
+            /* Modal Mobile */
+            .modal-content {
+                width: 95%;
+                max-width: 95%;
+                max-height: 90vh;
+                margin: 5vh auto;
+                padding: 15px;
+            }
+            
+            .modal-title {
+                font-size: 1.1em;
+            }
+            
+            .modal-players {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                max-height: 60vh;
+            }
+            
+            .modal-player-card {
+                padding: 10px;
+            }
+            
+            .modal-player-image {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .modal-player-name {
+                font-size: 0.85em;
+            }
+            
+            .modal-player-rating {
+                font-size: 0.95em;
+            }
+            
+            .modal-position-badge {
+                font-size: 0.7em;
+                padding: 3px 6px;
+            }
+            
+            /* Rating Modal Mobile */
+            .rating-modal-content {
+                width: 95%;
+                max-height: 85vh;
+            }
+            
+            .rating-player-image {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .rating-player-name {
+                font-size: 1.2em;
+            }
+            
+            .rating-info-title {
+                font-size: 0.95em;
+            }
+            
+            .rating-info-text {
+                font-size: 0.85em;
+            }
+            
+            /* Notification Badge Mobile */
+            .notification-badge {
+                top: 10px;
+                right: 10px;
+                font-size: 0.85em;
+                padding: 10px 15px;
+            }
+            
+            /* Tier Headers Mobile */
+            .tier-header {
+                font-size: 1.1em;
+                padding: 12px;
+            }
+            
+            /* Reset Container Mobile */
+            .reset-container {
+                padding: 15px;
+            }
+            
+            .reset-warning {
+                font-size: 0.85em;
+                padding: 10px;
+            }
+        }
 
+        /* Extra kleine Bildschirme */
+        @media (max-width: 380px) {
             .player-slot {
                 width: 60px;
                 height: 60px;
                 font-size: 0.65em;
             }
-
-            .slot-rating {
-                width: 22px;
-                height: 22px;
-                font-size: 0.7em;
-            }
-
-            .slot-btn {
-                font-size: 0.65em;
-                padding: 5px 8px;
-            }
-
-            .formation-row {
-                min-height: 80px;
-                margin: 15px 0;
-            }
-
-            .modal-content {
-                padding: 15px;
-            }
-
+            
             .modal-players {
-                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-                gap: 10px;
+                grid-template-columns: 1fr;
             }
-
-            .modal-player-image {
-                height: 120px;
-            }
-
-            .player-list-item {
-                flex-direction: column;
-                align-items: flex-start;
-                padding: 12px;
-            }
-
-            .player-list-info {
-                width: 100%;
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-
-            .player-list-rating {
-                text-align: left;
-            }
-
-            .player-list-actions {
-                width: 100%;
-                flex-direction: column;
-            }
-
-            .player-list-actions button {
-                width: 100%;
-            }
-
-            .squad-actions {
-                flex-direction: column;
-            }
-
-            .login-container {
-                padding: 30px 20px;
-            }
-
-            .login-title {
-                font-size: 1.8em;
-            }
-
-            .button-group {
-                flex-direction: column;
-            }
-
-            .button-group .btn {
-                min-width: 100%;
-            }
-
-            .user-info {
-                padding: 12px 15px;
-            }
-
-            .user-name {
-                font-size: 1.2em;
-            }
-
-            .user-stats {
-                font-size: 0.85em;
-            }
-
-            .logout-btn {
-                width: 100%;
-                margin-top: 10px;
-            }
-
-            .autocomplete-item-image {
-                width: 50px;
-                height: 50px;
-            }
-
-            .honor-trophy {
-                font-size: 1.5em;
-            }
-
-            .honor-text {
-                font-size: 0.85em;
-            }
-
-            .rating-player-image {
-                width: 150px;
-                height: 150px;
-            }
-
-            .rating-player-name {
-                font-size: 1.5em;
-            }
-
+            
             .alt-positions-grid {
-                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
-                gap: 6px;
+                grid-template-columns: repeat(3, 1fr);
             }
-
-            .alt-position-option {
-                padding: 8px 4px;
-                font-size: 0.85em;
-            }
-
-            .saved-squad-actions {
-                width: 100%;
-            }
-
-            .notification-badge {
-                top: 10px;
-                right: 10px;
-                padding: 10px 15px;
-                font-size: 0.9em;
+            
+            .formation-row {
+                gap: 5px;
             }
         }
 
-        @media (max-width: 480px) {
-            .player-slot {
-                width: 50px;
-                height: 50px;
-                font-size: 0.6em;
-            }
 
-            .slot-rating {
-                width: 20px;
-                height: 20px;
-                font-size: 0.65em;
-            }
-
-            .player-slot-info {
-                font-size: 0.65em;
-                bottom: -25px;
-            }
-
-            .slot-actions {
-                bottom: -55px;
-            }
-
-            .slot-btn {
-                font-size: 0.6em;
-                padding: 4px 6px;
-            }
-        }
     </style>
 </head>
 <body>
