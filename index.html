@@ -1950,15 +1950,24 @@
         const allPositions = ['TW', 'LV', 'IV', 'RV', 'ZDM', 'ZM', 'ZOM', 'LM', 'RM', 'LF', 'ST', 'RF', 'MS'];
 
         const formations = {
-            '4-4-2': [['ST', 'ST'], ['LM', 'ZM', 'ZM', 'RM'], ['LV', 'IV', 'IV', 'RV'], ['TW']],
-            '4-3-3': [['LF', 'ST', 'RF'], ['ZM', 'ZM', 'ZM'], ['LV', 'IV', 'IV', 'RV'], ['TW']],
-            '4-2-3-1': [['ST'], ['LM', 'ZOM', 'RM'], ['ZDM', 'ZDM'], ['LV', 'IV', 'IV', 'RV'], ['TW']],
-            '3-5-2': [['ST', 'ST'], ['LM', 'ZM', 'ZM', 'ZM', 'RM'], ['IV', 'IV', 'IV'], ['TW']],
-            '3-4-3': [['LF', 'ST', 'RF'], ['LM', 'ZM', 'ZM', 'RM'], ['IV', 'IV', 'IV'], ['TW']],
-            '5-3-2': [['ST', 'ST'], ['ZM', 'ZM', 'ZM'], ['LV', 'IV', 'IV', 'IV', 'RV'], ['TW']],
-            '4-1-4-1': [['ST'], ['LM', 'ZOM', 'ZOM', 'RM'], ['ZDM'], ['LV', 'IV', 'IV', 'RV'], ['TW']],
-            '4-3-2-1': [['ST'], ['ZOM', 'ZOM'], ['ZM', 'ZM', 'ZM'], ['LV', 'IV', 'IV', 'RV'], ['TW']]
-        };
+    '4-4-2': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['LM', 'ZM', 'ZM', 'RM'], ['ST', 'ST']],
+    '4-3-3': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['ZM', 'ZM', 'ZM'], ['LF', 'ST', 'RF']],
+    '4-2-3-1': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['ZDM', 'ZDM'], ['LM', 'ZOM', 'RM'], ['ST']],
+    '3-5-2': [['TW'], ['IV', 'IV', 'IV'], ['LM', 'ZDM', 'ZM', 'ZDM', 'RM'], ['ST', 'ST']],
+    '3-4-3': [['TW'], ['IV', 'IV', 'IV'], ['LM', 'ZM', 'ZM', 'RM'], ['LF', 'ST', 'RF']],
+    '5-3-2': [['TW'], ['LV', 'IV', 'IV', 'IV', 'RV'], ['ZM', 'ZM', 'ZM'], ['ST', 'ST']],
+    '4-1-4-1': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['ZDM'], ['LM', 'ZM', 'ZM', 'RM'], ['ST']],
+    '4-3-2-1': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['ZM', 'ZM', 'ZM'], ['LF', 'RF'], ['ST']],
+    '4-2-2-2': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['ZDM', 'ZDM'], ['LM', 'RM'], ['ST', 'ST']],
+    '4-1-2-1-2': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['ZDM'], ['ZM', 'ZM'], ['ZOM'], ['ST', 'ST']],
+    '4-3-1-2': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['ZM', 'ZM', 'ZM'], ['ZOM'], ['ST', 'ST']],
+    '3-4-1-2': [['TW'], ['IV', 'IV', 'IV'], ['LM', 'ZM', 'ZM', 'RM'], ['ZOM'], ['ST', 'ST']],
+    '5-2-1-2': [['TW'], ['LV', 'IV', 'IV', 'IV', 'RV'], ['ZDM', 'ZDM'], ['ZOM'], ['ST', 'ST']],
+    '4-5-1': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['LM', 'ZDM', 'ZM', 'ZDM', 'RM'], ['ST']],
+    '3-4-2-1': [['TW'], ['IV', 'IV', 'IV'], ['LM', 'ZM', 'ZM', 'RM'], ['LF', 'RF'], ['ST']],
+    '4-4-1-1': [['TW'], ['LV', 'IV', 'IV', 'RV'], ['LM', 'ZM', 'ZM', 'RM'], ['ZOM'], ['ST']]
+};
+
 
         const honorPriority = {
             'Weltmeister': { priority: 1, icon: '🏆' },
