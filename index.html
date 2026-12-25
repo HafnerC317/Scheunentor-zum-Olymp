@@ -2038,6 +2038,20 @@
             savedSquads = JSON.parse(localStorage.getItem(prefix + 'savedSquads') || '[]');
             
             document.getElementById('formationSelect').value = currentFormation;
+
+// NEU: Event-Listener für Formations-Wechsel
+document.getElementById('formationSelect').addEventListener('change', function() {
+    currentFormation = this.value;
+    currentSquad = Array(11).fill(null);
+    renderSquad();
+    saveUserData();
+});
+
+renderSquad();
+renderBench();
+renderSavedSquads();
+}
+
             renderSquad();
             renderBench();
             renderSavedSquads();
