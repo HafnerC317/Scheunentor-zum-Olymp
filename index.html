@@ -2054,27 +2054,20 @@ const positionGroups = {
         }
 
         function loadUserData() {
-            const prefix = currentUser + '_';
-            players = JSON.parse(localStorage.getItem(prefix + 'players') || '[]');
-            currentSquad = JSON.parse(localStorage.getItem(prefix + 'squad') || '[null,null,null,null,null,null,null,null,null,null,null]');
-            currentBench = JSON.parse(localStorage.getItem(prefix + 'bench') || '[null,null,null,null,null,null,null]');
-            currentFormation = localStorage.getItem(prefix + 'formation') || '4-4-2';
-            savedSquads = JSON.parse(localStorage.getItem(prefix + 'savedSquads') || '[]');
-            
-            document.getElementById('formationSelect').value = currentFormation;
-
-// NEU: Event-Listener für Formations-Wechsel
-document.getElementById('formationSelect').addEventListener('change', function() {
-    currentFormation = this.value;
-    currentSquad = Array(11).fill(null);
+    const prefix = currentUser + '_';
+    players = JSON.parse(localStorage.getItem(prefix + 'players') || '[]');
+    currentSquad = JSON.parse(localStorage.getItem(prefix + 'squad') || '[null,null,null,null,null,null,null,null,null,null,null]');
+    currentBench = JSON.parse(localStorage.getItem(prefix + 'bench') || '[null,null,null,null,null,null,null]');
+    currentFormation = localStorage.getItem(prefix + 'formation') || '4-4-2';
+    savedSquads = JSON.parse(localStorage.getItem(prefix + 'savedSquads') || '[]');
+    
+    document.getElementById('formationSelect').value = currentFormation;
+    
     renderSquad();
-    saveUserData();
-});
+    renderBench();
+    renderSavedSquads();
+}
 
-renderSquad();
-renderBench();
-renderSavedSquads();
-        }
 
         function saveUserData() {
             if (!currentUser) return;
@@ -3271,6 +3264,13 @@ document.getElementById('btnGlobalReset').addEventListener('click', function() {
     }
 });
 
+document.getElementById('formationSelect').addEventListener('change', function() {
+    currentFormation = this.value;
+    currentSquad = Array(11).fill(null);
+    renderSquad();
+    saveUserData();
+});
+
 window.addEventListener('load', function() {
     const lastUser = localStorage.getItem('lastUser');
     if (lastUser) {
@@ -3283,4 +3283,3 @@ window.addEventListener('load', function() {
     </script>
 </body>
 </html>
-
