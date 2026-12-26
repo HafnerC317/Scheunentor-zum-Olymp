@@ -1741,6 +1741,7 @@
             <form id="playerForm">
                 <input type="hidden" id="editPlayerId">
                 <input type="hidden" id="playerWikiLink">
+                <input type="hidden" id="playerTransfermarktLink">
                 
                 <div class="form-group">
                     <label for="playerName">Spielername *</label>
@@ -1751,6 +1752,11 @@
                 <div class="form-group">
                     <label for="playerImage">Bild-URL *</label>
                     <input type="url" id="playerImage" required placeholder="https://...">
+                </div>
+
+                <!-- NEU: Bildvorschau -->
+                <div class="form-group">
+                    <img id="playerImagePreview" style="display:none; max-width: 200px; border-radius: 8px; margin-top: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.3);" alt="Spielervorschau">
                 </div>
 
                 <div class="form-group">
@@ -1779,14 +1785,26 @@
                     <div class="alt-positions-grid" id="altPositionsGrid"></div>
                 </div>
 
+                <!-- NEU: Erfolge Textfeld -->
+                <div class="form-group">
+                    <label for="playerAchievements">🏆 Erfolge (optional)</label>
+                    <textarea id="playerAchievements" rows="5" placeholder="Automatisch aus Transfermarkt geladen oder manuell eingeben:&#10;&#10;z.B.&#10;7x Ballon d'Or&#10;4x Champions League Sieger&#10;1x Weltmeister&#10;10x La Liga Meister" style="font-family: inherit; font-size: 14px; resize: vertical;"></textarea>
+                </div>
+
+                <!-- NEU: Stats Textfeld -->
+                <div class="form-group">
+                    <label for="playerStats">📊 Karriere-Stats (optional)</label>
+                    <textarea id="playerStats" rows="4" placeholder="Automatisch aus Transfermarkt geladen oder manuell eingeben:&#10;&#10;z.B.&#10;Spiele: 778&#10;Tore: 672&#10;Assists: 303" style="font-family: inherit; font-size: 14px; resize: vertical;"></textarea>
+                </div>
+
                 <div class="form-group" id="honorsContainer" style="display: none;">
-                    <label>🏆 Titel & Auszeichnungen</label>
+                    <label>🏆 Titel & Auszeichnungen (Vorschau)</label>
                     <div class="honors-display" id="honorsDisplay"></div>
                 </div>
 
                 <div class="form-group">
                     <label for="playerRating">Rating (0-99) *</label>
-                    <input type="number" id="playerRating" min="0" max="99" required placeholder="z.B. 95">
+                    <input type="number" id="playerRating" min="0" max="99" step="0.01" required placeholder="z.B. 95">
                 </div>
 
                 <div class="button-group">
@@ -1800,6 +1818,7 @@
                 <button class="btn btn-danger" id="resetAllBtn">🗑️ Alles zurücksetzen</button>
             </div>
         </div>
+
 
         <!-- TRAUMAUFSTELLUNG TAB -->
         <div class="tab-content" id="squad">
@@ -2219,6 +2238,21 @@ function selectTransfermarktPlayer(index) {
     fetchTransfermarktPlayer(player.id);
 }
 
+// Spieler-Vorschau aktualisieren
+function showPlayerPreview() {
+    const imageUrl = document.getElementById('playerImage').value;
+    const previewImg = document.getElementById('playerImagePreview');
+    
+    if (previewImg && imageUrl) {
+        previewImg.src = imageUrl;
+        previewImg.style.display = 'block';
+        previewImg.onerror = () => {
+            console.warn('⚠️ Bild konnte nicht geladen werden:', imageUrl);
+            previewImg.style.display = 'none';
+        };
+    }
+}
+        
 // Spieler-Details von Transfermarkt abrufen (via Cloudflare Worker)
 async function fetchTransfermarktPlayer(playerId) {
     try {
@@ -2229,44 +2263,71 @@ async function fetchTransfermarktPlayer(playerId) {
         console.log('📡 Profile URL:', profileUrl);
         
         const profileResponse = await fetch(profileUrl);
-        if (!profileResponse.ok) throw new Error(`HTTP ${profileResponse.status}`);
+        if (!profileResponse.ok) throw new Error(`Profile HTTP ${profileResponse.status}`);
         
         const profileData = await profileResponse.json();
         console.log('📦 Player Profile:', profileData);
         
-        // Bild setzen
-        const imageUrl = profileData.imageUrl || profileData.imageURL || '';
-        console.log('🖼️ Image URL:', imageUrl);
-        
-        if (imageUrl) {
-            document.getElementById('playerImage').value = imageUrl;
-            showPlayerPreview();
-        }
-        
-        // Position setzen
-        const positionData = profileData.position?.main || profileData.position?.group || '';
-        console.log('📍 Position (raw):', positionData);
-        
-        if (positionData) {
-            const mappedPosition = mapTransfermarktPosition(positionData);
-            console.log('📍 Position (mapped):', mappedPosition);
-            document.getElementById('playerPosition').value = mappedPosition;
-        }
-        
-        // 2️⃣ ACHIEVEMENTS LADEN
+        // Bild setzen (mit Fehlerbehandlung)
         try {
-            const achievementsUrl = `${TRANSFERMARKT_API}/players/${playerId}/achievements`;
-            console.log('📡 Achievements URL:', achievementsUrl);
+            const imageUrl = profileData.imageUrl || profileData.imageURL || '';
+            console.log('🖼️ Image URL:', imageUrl);
             
-            const achResponse = await fetch(achievementsUrl);
-            if (achResponse.ok) {
-                const achData = await achResponse.json();
+            const imageField = document.getElementById('playerImage');
+            if (imageField && imageUrl) {
+                imageField.value = imageUrl;
+                
+                // Vorschau aktualisieren (falls Funktion existiert)
+                if (typeof showPlayerPreview === 'function') {
+                    showPlayerPreview();
+                }
+                
+                // Alternative: Direktes Preview-Update
+                const previewImg = document.getElementById('playerImagePreview');
+                if (previewImg) {
+                    previewImg.src = imageUrl;
+                    previewImg.style.display = 'block';
+                    previewImg.onerror = () => {
+                        console.warn('⚠️ Bild konnte nicht geladen werden:', imageUrl);
+                        previewImg.style.display = 'none';
+                    };
+                }
+            }
+        } catch (imgError) {
+            console.warn('⚠️ Fehler beim Setzen des Bildes:', imgError.message);
+        }
+        
+        // Position setzen (mit Fehlerbehandlung)
+        try {
+            const positionData = profileData.position?.main || profileData.position?.group || '';
+            console.log('📍 Position (raw):', positionData);
+            
+            if (positionData) {
+                const mappedPosition = mapTransfermarktPosition(positionData);
+                console.log('📍 Position (mapped):', mappedPosition);
+                
+                const positionField = document.getElementById('playerPosition');
+                if (positionField) {
+                    positionField.value = mappedPosition;
+                }
+            }
+        } catch (posError) {
+            console.warn('⚠️ Fehler beim Setzen der Position:', posError.message);
+        }
+        
+        // 2️⃣ ACHIEVEMENTS LADEN (nicht-blockierend)
+        fetch(`${TRANSFERMARKT_API}/players/${playerId}/achievements`)
+            .then(response => {
+                if (!response.ok) throw new Error(`Achievements HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(achData => {
                 console.log('🏆 Achievements Data:', achData);
                 
                 const achievements = achData.achievements || achData || [];
                 
                 if (achievements.length > 0) {
-                    const majorKeywords = ['winner', 'champion', 'ballon', 'best', 'golden boot', 'cup', 'league', 'title'];
+                    const majorKeywords = ['winner', 'champion', 'ballon', 'best', 'golden boot', 'cup', 'league', 'title', 'world cup', 'euro', 'copa'];
                     const excludeKeywords = ['participant', 'runner-up', 'finalist', 'nomination'];
                     
                     const filteredAchievements = achievements
@@ -2280,6 +2341,23 @@ async function fetchTransfermarktPlayer(playerId) {
                     console.log('🏆 Gefilterte Erfolge:', filteredAchievements.length);
                     
                     if (filteredAchievements.length > 0) {
+                        const achievementsText = filteredAchievements
+                            .map(ach => {
+                                const title = ach.title || ach.competition || 'Titel';
+                                const count = ach.count > 1 ? `${ach.count}x ` : '';
+                                const season = ach.season ? ` (${ach.season})` : '';
+                                return `${count}${title}${season}`;
+                            })
+                            .join('\n');
+                        
+                        // Textfeld für Erfolge
+                        const achievementsField = document.getElementById('playerAchievements');
+                        if (achievementsField) {
+                            achievementsField.value = achievementsText;
+                            console.log('✅ Erfolge ins Textfeld eingefügt');
+                        }
+                        
+                        // HTML-Anzeige für Erfolge (falls vorhanden)
                         const achievementsHtml = filteredAchievements.map(ach => {
                             const title = ach.title || ach.competition || 'Titel';
                             const icon = getAchievementIcon(title);
@@ -2288,48 +2366,49 @@ async function fetchTransfermarktPlayer(playerId) {
                             return `<div class="achievement-item">${icon}${count} ${title}${season}</div>`;
                         }).join('');
                         
-                        // Prüfe ob honorsDisplay existiert (für Peer Review Tab)
                         const honorsDisplay = document.getElementById('honorsDisplay');
                         if (honorsDisplay) {
                             honorsDisplay.innerHTML = achievementsHtml;
-                            const honorsContainer = document.getElementById('honorsContainer');
-                            if (honorsContainer) {
-                                honorsContainer.style.display = 'block';
-                            }
-                        }
-                        
-                        // Prüfe ob playerAchievements existiert (für Spieler hinzufügen Tab)
-                        const playerAchievements = document.getElementById('playerAchievements');
-                        if (playerAchievements) {
-                            playerAchievements.innerHTML = achievementsHtml;
                         }
                     }
+                } else {
+                    console.warn('⚠️ Keine Achievements gefunden (API liefert leeres Array)');
                 }
-            } else {
-                console.warn('⚠️ Achievements nicht verfügbar (HTTP', achResponse.status + ')');
-            }
-        } catch (achError) {
-            console.warn('⚠️ Achievements konnten nicht geladen werden:', achError.message);
-        }
+            })
+            .catch(achError => {
+                console.warn('⚠️ Achievements konnten nicht geladen werden:', achError.message);
+            });
         
-        // 3️⃣ STATS LADEN (optional - für zukünftige Features)
-        try {
-            const statsUrl = `${TRANSFERMARKT_API}/players/${playerId}/stats`;
-            console.log('📡 Stats URL:', statsUrl);
-            
-            const statsResponse = await fetch(statsUrl);
-            if (statsResponse.ok) {
-                const statsData = await statsResponse.json();
+        // 3️⃣ STATS LADEN (nicht-blockierend)
+        fetch(`${TRANSFERMARKT_API}/players/${playerId}/stats`)
+            .then(response => {
+                if (!response.ok) throw new Error(`Stats HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(statsData => {
                 console.log('📊 Player Stats:', statsData);
                 
-                // TODO: Stats können später genutzt werden für erweiterte Spielerinformationen
-                // z.B. Tore, Assists, Spiele, etc.
-            } else {
-                console.warn('⚠️ Stats nicht verfügbar (HTTP', statsResponse.status + ')');
-            }
-        } catch (statsError) {
-            console.warn('⚠️ Stats konnten nicht geladen werden:', statsError.message);
-        }
+                // Stats in Textfeld einfügen (falls gewünscht)
+                const statsField = document.getElementById('playerStats');
+                if (statsField && statsData) {
+                    let statsText = '';
+                    
+                    // Beispiel: Karriere-Stats zusammenstellen
+                    if (statsData.total) {
+                        statsText += `Spiele: ${statsData.total.appearances || '?'}\n`;
+                        statsText += `Tore: ${statsData.total.goals || '?'}\n`;
+                        statsText += `Assists: ${statsData.total.assists || '?'}\n`;
+                    }
+                    
+                    if (statsText) {
+                        statsField.value = statsText;
+                        console.log('✅ Stats ins Textfeld eingefügt');
+                    }
+                }
+            })
+            .catch(statsError => {
+                console.warn('⚠️ Stats konnten nicht geladen werden:', statsError.message);
+            });
         
         // Transfermarkt-Link speichern
         const transfermarktUrl = profileData.url || `https://www.transfermarkt.com/player/profil/spieler/${playerId}`;
@@ -2340,20 +2419,219 @@ async function fetchTransfermarktPlayer(playerId) {
             hiddenLinkField = document.createElement('input');
             hiddenLinkField.type = 'hidden';
             hiddenLinkField.id = 'playerTransfermarktLink';
-            document.getElementById('playerForm').appendChild(hiddenLinkField);
+            const playerForm = document.getElementById('playerForm');
+            if (playerForm) {
+                playerForm.appendChild(hiddenLinkField);
+            }
         }
-        hiddenLinkField.value = transfermarktUrl;
+        if (hiddenLinkField) {
+            hiddenLinkField.value = transfermarktUrl;
+        }
         
         // Autocomplete schließen
-        document.getElementById('autocompleteDropdown').classList.remove('active');
+        const dropdown = document.getElementById('autocompleteDropdown');
+        if (dropdown) {
+            dropdown.classList.remove('active');
+        }
         
         console.log('✅ Spieler erfolgreich geladen');
         
     } catch (error) {
         console.error('❌ Fehler beim Laden des Spielers:', error);
+        console.error('❌ Error Stack:', error.stack);
         alert('Spieler konnte nicht geladen werden: ' + error.message);
     }
 }
+// Spieler-Details von Transfermarkt abrufen (via Cloudflare Worker)
+async function fetchTransfermarktPlayer(playerId) {
+    try {
+        console.log('🔍 Lade Spielerprofil:', playerId);
+        
+        // 1️⃣ PROFILE LADEN
+        const profileUrl = `${TRANSFERMARKT_API}/players/${playerId}/profile`;
+        console.log('📡 Profile URL:', profileUrl);
+        
+        const profileResponse = await fetch(profileUrl);
+        if (!profileResponse.ok) throw new Error(`Profile HTTP ${profileResponse.status}`);
+        
+        const profileData = await profileResponse.json();
+        console.log('📦 Player Profile:', profileData);
+        
+        // Bild setzen (mit Fehlerbehandlung)
+        try {
+            const imageUrl = profileData.imageUrl || profileData.imageURL || '';
+            console.log('🖼️ Image URL:', imageUrl);
+            
+            const imageField = document.getElementById('playerImage');
+            if (imageField && imageUrl) {
+                imageField.value = imageUrl;
+                
+                // Vorschau aktualisieren (falls Funktion existiert)
+                if (typeof showPlayerPreview === 'function') {
+                    showPlayerPreview();
+                }
+                
+                // Alternative: Direktes Preview-Update
+                const previewImg = document.getElementById('playerImagePreview');
+                if (previewImg) {
+                    previewImg.src = imageUrl;
+                    previewImg.style.display = 'block';
+                    previewImg.onerror = () => {
+                        console.warn('⚠️ Bild konnte nicht geladen werden:', imageUrl);
+                        previewImg.style.display = 'none';
+                    };
+                }
+            }
+        } catch (imgError) {
+            console.warn('⚠️ Fehler beim Setzen des Bildes:', imgError.message);
+        }
+        
+        // Position setzen (mit Fehlerbehandlung)
+        try {
+            const positionData = profileData.position?.main || profileData.position?.group || '';
+            console.log('📍 Position (raw):', positionData);
+            
+            if (positionData) {
+                const mappedPosition = mapTransfermarktPosition(positionData);
+                console.log('📍 Position (mapped):', mappedPosition);
+                
+                const positionField = document.getElementById('playerPosition');
+                if (positionField) {
+                    positionField.value = mappedPosition;
+                }
+            }
+        } catch (posError) {
+            console.warn('⚠️ Fehler beim Setzen der Position:', posError.message);
+        }
+        
+        // 2️⃣ ACHIEVEMENTS LADEN (nicht-blockierend)
+        fetch(`${TRANSFERMARKT_API}/players/${playerId}/achievements`)
+            .then(response => {
+                if (!response.ok) throw new Error(`Achievements HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(achData => {
+                console.log('🏆 Achievements Data:', achData);
+                
+                const achievements = achData.achievements || achData || [];
+                
+                if (achievements.length > 0) {
+                    const majorKeywords = ['winner', 'champion', 'ballon', 'best', 'golden boot', 'cup', 'league', 'title', 'world cup', 'euro', 'copa'];
+                    const excludeKeywords = ['participant', 'runner-up', 'finalist', 'nomination'];
+                    
+                    const filteredAchievements = achievements
+                        .filter(ach => {
+                            const title = (ach.title || ach.competition || '').toLowerCase();
+                            return majorKeywords.some(kw => title.includes(kw)) && 
+                                   !excludeKeywords.some(ex => title.includes(ex));
+                        })
+                        .slice(0, 10);
+                    
+                    console.log('🏆 Gefilterte Erfolge:', filteredAchievements.length);
+                    
+                    if (filteredAchievements.length > 0) {
+                        const achievementsText = filteredAchievements
+                            .map(ach => {
+                                const title = ach.title || ach.competition || 'Titel';
+                                const count = ach.count > 1 ? `${ach.count}x ` : '';
+                                const season = ach.season ? ` (${ach.season})` : '';
+                                return `${count}${title}${season}`;
+                            })
+                            .join('\n');
+                        
+                        // Textfeld für Erfolge
+                        const achievementsField = document.getElementById('playerAchievements');
+                        if (achievementsField) {
+                            achievementsField.value = achievementsText;
+                            console.log('✅ Erfolge ins Textfeld eingefügt');
+                        }
+                        
+                        // HTML-Anzeige für Erfolge (falls vorhanden)
+                        const achievementsHtml = filteredAchievements.map(ach => {
+                            const title = ach.title || ach.competition || 'Titel';
+                            const icon = getAchievementIcon(title);
+                            const count = ach.count > 1 ? ` ${ach.count}x` : '';
+                            const season = ach.season ? ` (${ach.season})` : '';
+                            return `<div class="achievement-item">${icon}${count} ${title}${season}</div>`;
+                        }).join('');
+                        
+                        const honorsDisplay = document.getElementById('honorsDisplay');
+                        if (honorsDisplay) {
+                            honorsDisplay.innerHTML = achievementsHtml;
+                        }
+                    }
+                } else {
+                    console.warn('⚠️ Keine Achievements gefunden (API liefert leeres Array)');
+                }
+            })
+            .catch(achError => {
+                console.warn('⚠️ Achievements konnten nicht geladen werden:', achError.message);
+            });
+        
+        // 3️⃣ STATS LADEN (nicht-blockierend)
+        fetch(`${TRANSFERMARKT_API}/players/${playerId}/stats`)
+            .then(response => {
+                if (!response.ok) throw new Error(`Stats HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(statsData => {
+                console.log('📊 Player Stats:', statsData);
+                
+                // Stats in Textfeld einfügen (falls gewünscht)
+                const statsField = document.getElementById('playerStats');
+                if (statsField && statsData) {
+                    let statsText = '';
+                    
+                    // Beispiel: Karriere-Stats zusammenstellen
+                    if (statsData.total) {
+                        statsText += `Spiele: ${statsData.total.appearances || '?'}\n`;
+                        statsText += `Tore: ${statsData.total.goals || '?'}\n`;
+                        statsText += `Assists: ${statsData.total.assists || '?'}\n`;
+                    }
+                    
+                    if (statsText) {
+                        statsField.value = statsText;
+                        console.log('✅ Stats ins Textfeld eingefügt');
+                    }
+                }
+            })
+            .catch(statsError => {
+                console.warn('⚠️ Stats konnten nicht geladen werden:', statsError.message);
+            });
+        
+        // Transfermarkt-Link speichern
+        const transfermarktUrl = profileData.url || `https://www.transfermarkt.com/player/profil/spieler/${playerId}`;
+        console.log('🔗 Transfermarkt URL:', transfermarktUrl);
+        
+        let hiddenLinkField = document.getElementById('playerTransfermarktLink');
+        if (!hiddenLinkField) {
+            hiddenLinkField = document.createElement('input');
+            hiddenLinkField.type = 'hidden';
+            hiddenLinkField.id = 'playerTransfermarktLink';
+            const playerForm = document.getElementById('playerForm');
+            if (playerForm) {
+                playerForm.appendChild(hiddenLinkField);
+            }
+        }
+        if (hiddenLinkField) {
+            hiddenLinkField.value = transfermarktUrl;
+        }
+        
+        // Autocomplete schließen
+        const dropdown = document.getElementById('autocompleteDropdown');
+        if (dropdown) {
+            dropdown.classList.remove('active');
+        }
+        
+        console.log('✅ Spieler erfolgreich geladen');
+        
+    } catch (error) {
+        console.error('❌ Fehler beim Laden des Spielers:', error);
+        console.error('❌ Error Stack:', error.stack);
+        alert('Spieler konnte nicht geladen werden: ' + error.message);
+    }
+}
+
 
 
 // Event Listener für Spielername-Input
@@ -2464,13 +2742,16 @@ function updateAltPositionsDisplay() {
         position: document.getElementById('playerPosition').value,
         altPositions: [...selectedAltPositions],
         wikiLink: document.getElementById('playerWikiLink').value,
-        transfermarktUrl: document.getElementById('playerTransfermarktLink')?.value || '', // 🆕 DIESE ZEILE!
+        transfermarktUrl: document.getElementById('playerTransfermarktLink')?.value || '',
         honors: extractHonorsFromDisplay(),
+        achievements: document.getElementById('playerAchievements')?.value || '', // 🆕 NEU!
+        stats: document.getElementById('playerStats')?.value || '', // 🆕 NEU!
         creator: currentUser,
         recipient: currentUser === 'cilian' ? 'jan' : 'cilian',
         rated: false,
         creatorRating: parseInt(document.getElementById('playerRating').value)
     };
+
 
 
             sharedPlayers.push(playerData);
@@ -2481,19 +2762,40 @@ function updateAltPositionsDisplay() {
         }
 
         function extractHonorsFromDisplay() {
-            const honorsDisplay = document.getElementById('honorsDisplay');
-            const honorItems = honorsDisplay.querySelectorAll('.honor-item');
-            const honors = [];
+    // Versuche zuerst aus Textfeld zu lesen
+    const achievementsField = document.getElementById('playerAchievements');
+    if (achievementsField && achievementsField.value.trim()) {
+        const lines = achievementsField.value.trim().split('\n');
+        return lines.map(line => {
+            const match = line.match(/^(\d+)x\s+(.+)$/);
+            if (match) {
+                return { name: match[2].trim(), count: parseInt(match[1]) };
+            }
+            return { name: line.trim(), count: 1 };
+        }).filter(h => h.name);
+    }
+    
+    // Fallback: Aus HTML-Display lesen (falls vorhanden)
+    const honorsDisplay = document.getElementById('honorsDisplay');
+    if (!honorsDisplay) return [];
+    
+    const honorItems = honorsDisplay.querySelectorAll('.honor-item');
+    const honors = [];
 
-            honorItems.forEach(item => {
-                const text = item.querySelector('.honor-text').textContent;
-                const countText = item.querySelector('.honor-count').textContent;
-                const count = parseInt(countText.replace('x', ''));
-                honors.push({ name: text.trim(), count: count });
-            });
-
-            return honors;
+    honorItems.forEach(item => {
+        const textEl = item.querySelector('.honor-text');
+        const countEl = item.querySelector('.honor-count');
+        if (textEl && countEl) {
+            const text = textEl.textContent;
+            const countText = countEl.textContent;
+            const count = parseInt(countText.replace('x', ''));
+            honors.push({ name: text.trim(), count: count });
         }
+    });
+
+    return honors;
+}
+
 
         function openSharedPlayerModal() {
             sharedPlayers = JSON.parse(localStorage.getItem('sharedPlayers') || '[]');
@@ -2520,7 +2822,10 @@ function updateAltPositionsDisplay() {
                 <div class="rating-player-name">${playerData.name}</div>
                 <div class="rating-player-position">${playerData.position}</div>
                 ${playerData.transfermarktUrl ? `<a href="${playerData.transfermarktUrl}" target="_blank" style="color: #D4AF37; font-size: 0.9em; text-decoration: underline; margin-top: 10px; display: block;">📊 Transfermarkt-Profil ansehen</a>` : ''}
+                ${playerData.achievements ? `<div style="margin-top: 15px; padding: 10px; background: rgba(212, 175, 55, 0.1); border-radius: 8px; white-space: pre-wrap; font-size: 0.9em; color: #D4AF37;">🏆 Erfolge:\n${playerData.achievements}</div>` : ''}
+                ${playerData.stats ? `<div style="margin-top: 10px; padding: 10px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; white-space: pre-wrap; font-size: 0.9em; color: #3B82F6;">📊 Stats:\n${playerData.stats}</div>` : ''}
             `;
+
 
 
             if (playerData.honors && playerData.honors.length > 0) {
@@ -2569,7 +2874,7 @@ function updateAltPositionsDisplay() {
 
             const averageRating = Math.ceil((currentSharedPlayer.creatorRating + recipientRating) / 2);
 
-            const finalPlayer = {
+            cconst finalPlayer = {
                 id: currentSharedPlayer.id,
                 name: currentSharedPlayer.name,
                 image: currentSharedPlayer.image,
@@ -2577,7 +2882,10 @@ function updateAltPositionsDisplay() {
                 altPositions: currentSharedPlayer.altPositions || [],
                 rating: averageRating,
                 wikiLink: currentSharedPlayer.wikiLink || '',
-                honors: currentSharedPlayer.honors || []
+                transfermarktUrl: currentSharedPlayer.transfermarktUrl || '', // 🆕 NEU!
+                honors: currentSharedPlayer.honors || [],
+                achievements: currentSharedPlayer.achievements || '', // 🆕 NEU!
+                stats: currentSharedPlayer.stats || '' // 🆕 NEU!
             };
 
             players.push(finalPlayer);
@@ -2601,16 +2909,20 @@ function updateAltPositionsDisplay() {
     e.preventDefault();
 
     const playerData = {
-        id: currentEditPlayer?.id || Date.now(),
-        name: document.getElementById('playerName').value,
-        image: document.getElementById('playerImage').value,
-        position: document.getElementById('playerPosition').value,
-        altPositions: [...selectedAltPositions],
-        rating: parseInt(document.getElementById('playerRating').value),
-        wikiLink: document.getElementById('playerWikiLink').value,
-        transfermarktUrl: document.getElementById('playerTransfermarktLink')?.value || '', // 🆕 DIESE ZEILE!
-        honors: extractHonorsFromDisplay()
-    };
+    id: currentEditPlayer?.id || Date.now(),
+    name: document.getElementById('playerName').value,
+    image: document.getElementById('playerImage').value,
+    position: document.getElementById('playerPosition').value,
+    altPositions: [...selectedAltPositions],
+    rating: parseInt(document.getElementById('playerRating').value),
+    wikiLink: document.getElementById('playerWikiLink').value,
+    transfermarktUrl: document.getElementById('playerTransfermarktLink')?.value || '',
+    honors: extractHonorsFromDisplay(),
+    achievements: document.getElementById('playerAchievements')?.value || '', // 🆕 NEU!
+    stats: document.getElementById('playerStats')?.value || '' // 🆕 NEU!
+};
+
+
 
 
             if (currentEditPlayer) {
@@ -2644,6 +2956,9 @@ function updateAltPositionsDisplay() {
             document.getElementById('playerForm').reset();
             document.getElementById('editPlayerId').value = '';
             document.getElementById('playerWikiLink').value = '';
+            document.getElementById('playerAchievements').value = ''; // 🆕 NEU!
+            document.getElementById('playerStats').value = ''; // 🆕 NEU!
+            document.getElementById('playerImagePreview').style.display = 'none'; // 🆕 NEU!
             document.getElementById('honorsContainer').style.display = 'none';
             document.getElementById('honorsDisplay').innerHTML = '';
             document.getElementById('submitBtn').textContent = 'Spieler hinzufügen';
@@ -2652,6 +2967,7 @@ function updateAltPositionsDisplay() {
             currentEditPlayer = null;
             renderAltPositions();
         }
+
 
         function editPlayer(playerId) {
             const player = players.find(p => p.id === playerId);
@@ -2664,6 +2980,31 @@ function updateAltPositionsDisplay() {
             document.getElementById('playerRating').value = player.rating;
             document.getElementById('playerWikiLink').value = player.wikiLink || '';
             selectedAltPositions = player.altPositions || [];
+
+                // Erfolge & Stats laden
+    const achievementsField = document.getElementById('playerAchievements');
+    if (achievementsField && player.achievements) {
+        achievementsField.value = player.achievements;
+    }
+    
+    const statsField = document.getElementById('playerStats');
+    if (statsField && player.stats) {
+        statsField.value = player.stats;
+    }
+    
+    const transfermarktLinkField = document.getElementById('playerTransfermarktLink');
+    if (transfermarktLinkField && player.transfermarktUrl) {
+        transfermarktLinkField.value = player.transfermarktUrl;
+    }
+    
+    const imagePreview = document.getElementById('playerImagePreview');
+    if (imagePreview && player.image) {
+        imagePreview.src = player.image;
+        imagePreview.style.display = 'block';
+        imagePreview.onerror = () => {
+            imagePreview.style.display = 'none';
+        };
+    }
 
             if (player.honors && player.honors.length > 0) {
                 displayHonors(player.honors);
