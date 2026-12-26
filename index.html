@@ -3251,35 +3251,38 @@ function updateAltPositionsDisplay() {
             if (e.target === this) closeRatingModal();
         });
 
-        document.addEventListener('click', function(e) {
-            if (!e.target.closest('#playerName') && !e.target.closest('#autocompleteDropdown')) {
-                document.getElementById('autocompleteDropdown').classList.remove('active');
-            }
-        });
+        // Autocomplete schließen bei Klick außerhalb
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('#playerName') && !e.target.closest('#autocompleteDropdown')) {
+        document.getElementById('autocompleteDropdown').classList.remove('active');
+    }
+});
 
-        document.getElementById('shareBtn').addEventListener('click', function(e) {
-            e.preventDefault();
-            sharePlayer();
-        });
+// Share-Button
+document.getElementById('shareBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    sharePlayer();
+});
 
-        document.getElementById('btnGlobalReset').addEventListener('click', function() {
-            const confirmText = prompt('⚠️ ACHTUNG! Dies löscht ALLE Daten beider Spieler!\n\nTippe "LÖSCHEN" ein, um fortzufahren:');
-            if (confirmText === 'LÖSCHEN') {
-                localStorage.clear();
-                alert('✅ Alle Daten wurden gelöscht!');
-                location.reload();
-            }
-        });
+// Global-Reset
+document.getElementById('btnGlobalReset').addEventListener('click', function() {
+    const confirmText = prompt('⚠️ ACHTUNG! Dies löscht ALLE Daten beider Spieler!\n\nTippe "LÖSCHEN" ein, um fortzufahren:');
+    if (confirmText === 'LÖSCHEN') {
+        localStorage.clear();
+        alert('✅ Alle Daten wurden gelöscht!');
+        location.reload();
+    }
+});
 
-        // ==================== AUTO-LOGIN ====================
-        window.addEventListener('load', function() {
-            const lastUser = localStorage.getItem('lastUser');
-            if (lastUser) {
-                login(lastUser);
-            }
+// Auto-Login
+window.addEventListener('load', function() {
+    const lastUser = localStorage.getItem('lastUser');
+    if (lastUser) {
+        login(lastUser);
+    }
 
-            renderAltPositions();
-    });
+    renderAltPositions();
+});
 
     </script>
 </body>
