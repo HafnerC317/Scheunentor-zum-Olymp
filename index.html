@@ -2254,7 +2254,6 @@ async function fetchTransfermarktPlayer(playerId) {
     try {
         console.log('🔍 Lade Spielerprofil:', playerId);
         
-        // 1️⃣ PROFILE LADEN
         const profileUrl = `${TRANSFERMARKT_API}/players/${playerId}/profile`;
         console.log('📡 Profile URL:', profileUrl);
         
@@ -2264,7 +2263,6 @@ async function fetchTransfermarktPlayer(playerId) {
         const profileData = await profileResponse.json();
         console.log('📦 Player Profile:', profileData);
         
-        // Bild setzen (mit Fehlerbehandlung)
         try {
             const imageUrl = profileData.imageUrl || profileData.imageURL || '';
             console.log('🖼️ Image URL:', imageUrl);
@@ -2273,12 +2271,10 @@ async function fetchTransfermarktPlayer(playerId) {
             if (imageField && imageUrl) {
                 imageField.value = imageUrl;
                 
-                // Vorschau aktualisieren (falls Funktion existiert)
                 if (typeof showPlayerPreview === 'function') {
                     showPlayerPreview();
                 }
                 
-                // Alternative: Direktes Preview-Update
                 const previewImg = document.getElementById('playerImagePreview');
                 if (previewImg) {
                     previewImg.src = imageUrl;
@@ -2293,7 +2289,6 @@ async function fetchTransfermarktPlayer(playerId) {
             console.warn('⚠️ Fehler beim Setzen des Bildes:', imgError.message);
         }
         
-        // Position setzen (mit Fehlerbehandlung)
         try {
             const positionData = profileData.position?.main || profileData.position?.group || '';
             console.log('📍 Position (raw):', positionData);
@@ -2311,7 +2306,6 @@ async function fetchTransfermarktPlayer(playerId) {
             console.warn('⚠️ Fehler beim Setzen der Position:', posError.message);
         }
         
-        // 2️⃣ ACHIEVEMENTS LADEN (nicht-blockierend)
         fetch(`${TRANSFERMARKT_API}/players/${playerId}/achievements`)
             .then(response => {
                 if (!response.ok) throw new Error(`Achievements HTTP ${response.status}`);
@@ -2346,14 +2340,12 @@ async function fetchTransfermarktPlayer(playerId) {
                             })
                             .join('\n');
                         
-                        // Textfeld für Erfolge
                         const achievementsField = document.getElementById('playerAchievements');
                         if (achievementsField) {
                             achievementsField.value = achievementsText;
                             console.log('✅ Erfolge ins Textfeld eingefügt');
                         }
                         
-                        // HTML-Anzeige für Erfolge (falls vorhanden)
                         const achievementsHtml = filteredAchievements.map(ach => {
                             const title = ach.title || ach.competition || 'Titel';
                             const icon = getAchievementIcon(title);
@@ -2375,7 +2367,6 @@ async function fetchTransfermarktPlayer(playerId) {
                 console.warn('⚠️ Achievements konnten nicht geladen werden:', achError.message);
             });
         
-        // 3️⃣ STATS LADEN (nicht-blockierend)
         fetch(`${TRANSFERMARKT_API}/players/${playerId}/stats`)
             .then(response => {
                 if (!response.ok) throw new Error(`Stats HTTP ${response.status}`);
@@ -2384,12 +2375,10 @@ async function fetchTransfermarktPlayer(playerId) {
             .then(statsData => {
                 console.log('📊 Player Stats:', statsData);
                 
-                // Stats in Textfeld einfügen (falls gewünscht)
                 const statsField = document.getElementById('playerStats');
                 if (statsField && statsData) {
                     let statsText = '';
                     
-                    // Beispiel: Karriere-Stats zusammenstellen
                     if (statsData.total) {
                         statsText += `Spiele: ${statsData.total.appearances || '?'}\n`;
                         statsText += `Tore: ${statsData.total.goals || '?'}\n`;
@@ -2406,7 +2395,6 @@ async function fetchTransfermarktPlayer(playerId) {
                 console.warn('⚠️ Stats konnten nicht geladen werden:', statsError.message);
             });
         
-        // Transfermarkt-Link speichern
         const transfermarktUrl = profileData.url || `https://www.transfermarkt.com/player/profil/spieler/${playerId}`;
         console.log('🔗 Transfermarkt URL:', transfermarktUrl);
         
@@ -2424,7 +2412,6 @@ async function fetchTransfermarktPlayer(playerId) {
             hiddenLinkField.value = transfermarktUrl;
         }
         
-        // Autocomplete schließen
         const dropdown = document.getElementById('autocompleteDropdown');
         if (dropdown) {
             dropdown.classList.remove('active');
@@ -2438,6 +2425,7 @@ async function fetchTransfermarktPlayer(playerId) {
         alert('Spieler konnte nicht geladen werden: ' + error.message);
     }
 }
+
 
 
 
