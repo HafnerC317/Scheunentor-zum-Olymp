@@ -2084,26 +2084,39 @@ const TRANSFERMARKT_API = 'https://transfermarkt-api.fly.dev';
 function mapTransfermarktPosition(tmPosition) {
     const positionMap = {
         // Torwart
+        'GK': 'TW',
         'Goalkeeper': 'TW',
         
         // Verteidiger
+        'CB': 'IV',
         'Centre-Back': 'IV',
+        'LB': 'LV',
         'Left-Back': 'LV',
+        'RB': 'RV',
         'Right-Back': 'RV',
         'Defender': 'IV',
         
         // Mittelfeld
+        'DM': 'ZDM',
         'Defensive Midfield': 'ZDM',
+        'CM': 'ZM',
         'Central Midfield': 'ZM',
+        'AM': 'ZOM',
         'Attacking Midfield': 'ZOM',
+        'LM': 'LM',
         'Left Midfield': 'LM',
+        'RM': 'RM',
         'Right Midfield': 'RM',
         'midfield': 'ZM',
         
         // Sturm
+        'LW': 'LF',
         'Left Winger': 'LF',
+        'RW': 'RF',
         'Right Winger': 'RF',
+        'CF': 'ST',
         'Centre-Forward': 'ST',
+        'SS': 'MS',
         'Second Striker': 'MS',
         'Attack': 'ST',
         'Striker': 'ST'
@@ -2111,6 +2124,7 @@ function mapTransfermarktPosition(tmPosition) {
     
     return positionMap[tmPosition] || 'ST';
 }
+
 
 // Achievement zu Icon Mapping
 function getAchievementIcon(title) {
