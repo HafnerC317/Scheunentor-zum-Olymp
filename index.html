@@ -2294,46 +2294,55 @@ async function fetchTransfermarktPlayer(playerId) {
 }
 
 // Event Listener für Spielername-Input
-document.getElementById('playerName').addEventListener('input', async function(e) {
-    const query = e.target.value.trim();
-    const dropdown = document.getElementById('autocompleteDropdown');
-    
-    if (!query || query.length < 2) {
-        dropdown.innerHTML = '';
-        dropdown.classList.remove('active');
+window.addEventListener('DOMContentLoaded', function() {
+    const playerNameInput = document.getElementById('playerName');
+    if (!playerNameInput) {
+        console.warn('⚠️ playerName Input noch nicht geladen');
         return;
     }
-    
-    clearTimeout(searchTimeout);
-    
-    searchTimeout = setTimeout(async () => {
-        console.log('⏱️ Debounce abgelaufen, starte Suche...');
+
+    playerNameInput.addEventListener('input', async function(e) {
+        const query = e.target.value.trim();
+        const dropdown = document.getElementById('autocompleteDropdown');
         
-        dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche läuft...</div>';
-        dropdown.classList.add('active');
-        
-        const results = await searchTransfermarkt(query);
-        
-        if (results.length === 0) {
-            dropdown.innerHTML = '<div class="autocomplete-empty">❌ Keine Spieler gefunden</div>';
+        if (!query || query.length < 2) {
+            dropdown.innerHTML = '';
+            dropdown.classList.remove('active');
             return;
         }
         
-        dropdown.innerHTML = results.map((player, index) => `
-            <div class="autocomplete-item" onclick="selectTransfermarktPlayer(${index})">
-                <div class="autocomplete-item-info">
-                    <div class="autocomplete-item-name">${player.name}</div>
-                    <div class="autocomplete-item-meta">${player.position} · ${player.club} · ${player.age}J · ${player.nationality}</div>
+        clearTimeout(searchTimeout);
+        
+        searchTimeout = setTimeout(async () => {
+            console.log('⏱️ Debounce abgelaufen, starte Suche...');
+            
+            dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche läuft...</div>';
+            dropdown.classList.add('active');
+            
+            const results = await searchTransfermarkt(query);
+            
+            if (results.length === 0) {
+                dropdown.innerHTML = '<div class="autocomplete-empty">❌ Keine Spieler gefunden</div>';
+                return;
+            }
+            
+            dropdown.innerHTML = results.map((player, index) => `
+                <div class="autocomplete-item" onclick="selectTransfermarktPlayer(${index})">
+                    <div class="autocomplete-item-info">
+                        <div class="autocomplete-item-name">${player.name}</div>
+                        <div class="autocomplete-item-meta">${player.position} · ${player.club} · ${player.age}J · ${player.nationality}</div>
+                    </div>
                 </div>
-            </div>
-        `).join('');
-        
-        // Speichere Ergebnisse für Auswahl
-        window.currentSearchResults = results;
-        console.log('✅ Dropdown erstellt mit', results.length, 'Spielern');
-        
-    }, 300);
+            `).join('');
+            
+            // Speichere Ergebnisse für Auswahl
+            window.currentSearchResults = results;
+            console.log('✅ Dropdown erstellt mit', results.length, 'Spielern');
+            
+        }, 300);
+    });
 });
+
 
 // ==================== ALTERNATIVE POSITIONEN ====================
 function renderAltPositions() {
