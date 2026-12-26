@@ -2144,22 +2144,69 @@ function getAchievementIcon(title) {
 }
 
 // Transfermarkt Player Search
-async function searchTransfermarkt(query) {
-    if (!query || query.length < 2) return [];
+        // ============================================================
+// SPIELER AUS AUTOCOMPLETE AUSWÄHLEN
+// ============================================================
+
+function selectTransfermarktPlayer(index) {
+    const player = window.currentSearchResults[index];
+    if (!player) return;
     
-    try {
-        const response = await fetch(`${TRANSFERMARKT_API}/players/search/${encodeURIComponent(query)}`);
+    console.log('✅ Spieler ausgewählt:', player);
+    
+    document.getElementById('playerName').value = player.name;
+    document.getElementById('playerPosition').value = player.position;
+    document.getElementById('transfermarktUrl').value = player.transfermarktUrl;
+    
+    document.getElementById('autocompleteDropdown').classList.remove('active');
+    
+    // Lade Achievements
+    fetchTransfermarktPlayer(player.id);
+}
+
+
+// Event Listener für Spielername-Input
+document.getElementById('playerName').addEventListener('input', async function(e) {
+    const query = e.target.value.trim();
+    const dropdown = document.getElementById('autocompleteDropdown');
+    
+    if (!query || query.length < 2) {
+        dropdown.innerHTML = '';
+        dropdown.classList.remove('active');
+        return;
+    }
+    
+    clearTimeout(searchTimeout);
+    
+    searchTimeout = setTimeout(async () => {
+        console.log('⏱️ Debounce abgelaufen, starte Suche...');
         
-        if (!response.ok) {
-            console.error('Transfermarkt API Error:', response.status);
-            return [];
+        dropdown.innerHTML = '<div class="autocomplete-loading">🔍 Suche läuft...</div>';
+        dropdown.classList.add('active');
+        
+        const results = await searchTransfermarkt(query);
+        
+        if (results.length === 0) {
+            dropdown.innerHTML = '<div class="autocomplete-empty">❌ Keine Spieler gefunden</div>';
+            return;
         }
         
-        const data = await response.json();
+        dropdown.innerHTML = results.map((player, index) => `
+            <div class="autocomplete-item" onclick="selectTransfermarktPlayer(${index})">
+                <div class="autocomplete-item-info">
+                    <div class="autocomplete-item-name">${player.name}</div>
+                    <div class="autocomplete-item-meta">${player.position} · ${player.club} · ${player.age}J · ${player.nationality}</div>
+                </div>
+            </div>
+        `).join('');
         
-        if (!data.results || data.results.length === 0) {
-            return [];
-        }
+        // Speichere Ergebnisse für Auswahl
+        window.currentSearchResults = results;
+        console.log('✅ Dropdown erstellt mit', results.length, 'Spielern');
+        
+    }, 300);
+});
+
         
         // Nur Spieler mit Position zurückgeben
         return data.results
