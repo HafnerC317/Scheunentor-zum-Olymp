@@ -3455,26 +3455,26 @@ function updateAltPositionsDisplay() {
             sharePlayer();
         });
 
-                        document.getElementById('resetAllBtn').addEventListener('click', function() {
-            const confirmText = prompt('⚠️ WARNUNG: Dies löscht ALLE Daten unwiderruflich!\n\nTippe "LÖSCHEN" ein, um fortzufahren:');
-            
-            if (confirmText === 'LÖSCHEN') {
-                localStorage.clear();
-                location.reload();
-            }
-        });
+                       // LETZTER EVENT-LISTENER
+document.getElementById('btnGlobalReset').addEventListener('click', function() {
+    const confirmText = prompt('⚠️ ACHTUNG! Dies löscht ALLE Daten beider Spieler!\n\nTippe "LÖSCHEN" ein, um fortzufahren:');
+    if (confirmText === 'LÖSCHEN') {
+        localStorage.clear();
+        alert('✅ Alle Daten wurden gelöscht!');
+        location.reload();
+    }
+});  // ← KLAMMER 1
 
-        // ==================== AUTO-LOGIN ====================
-        window.addEventListener('load', function() {
-            const lastUser = localStorage.getItem('lastUser');
-            if (lastUser) {
-                login(lastUser);
-            }
+// ==================== AUTO-LOGIN ====================
+window.addEventListener('load', function() {
+    const lastUser = localStorage.getItem('lastUser');
+    if (lastUser) {
+        login(lastUser);
+    }
 
-            renderAltPositions();
-});  // ← NUR EINE KLAMMER!
+    renderAltPositions();
+});  // ← KLAMMER 2
 
 </script>
 </body>
 </html>
-
