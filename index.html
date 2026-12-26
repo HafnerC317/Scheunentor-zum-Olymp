@@ -1958,7 +1958,7 @@
         let sharedPlayers = [];
         let currentSharedPlayer = null;
 
-// ==================== LOGIN SYSTEM ====================
+
 // ==================== LOGIN SYSTEM ====================
 function login(username) {
     currentUser = username;
@@ -2031,26 +2031,6 @@ const positionGroups = {
             'Torschützenkönig': { priority: 7, icon: '👟' },
             'Goldener-Schuh': { priority: 7, icon: '👟' }
         };
-
-        // ==================== LOGIN SYSTEM ====================
-        function login(username) {
-            currentUser = username;
-            localStorage.setItem('lastUser', username);
-            loadUserData();
-            document.getElementById('loginScreen').classList.add('hidden');
-            document.getElementById('mainApp').style.display = 'block';
-            updateUserInfo();
-            checkForSharedPlayers();
-        }
-
-        function logout() {
-            if (confirm('Möchtest du dich wirklich abmelden?')) {
-                saveUserData();
-                currentUser = null;
-                document.getElementById('loginScreen').classList.remove('hidden');
-                document.getElementById('mainApp').style.display = 'none';
-            }
-        }
 
         function updateUserInfo() {
             const userInfo = document.getElementById('userInfo');
