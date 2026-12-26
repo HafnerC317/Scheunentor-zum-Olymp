@@ -2077,7 +2077,8 @@ renderSavedSquads();
 // TRANSFERMARKT API INTEGRATION
 // ============================================================
 
-const TRANSFERMARKT_API = 'https://corsproxy.io/?https://transfermarkt-api.fly.dev';
+const TRANSFERMARKT_API = 'https://transfermarkt-proxy.hacili317.workers.dev';
+
 
 
 // Position Mapping: Transfermarkt → App
@@ -2143,55 +2144,51 @@ function getAchievementIcon(title) {
 }
 
 // Transfermarkt API Search
+// Transfermarkt API Search
 async function searchTransfermarkt(query) {
-    if (!query || query.length < 2) return [];
-    
+  if (!query || query.length < 2) return [];
+  
+  try {
     console.log('🔍 Suche nach:', query);
     
-    try {
-        const url = `${TRANSFERMARKT_API}/players/search/${encodeURIComponent(query)}`;
-        console.log('📡 API URL:', url);
-        
-        const response = await fetch(url);
-        console.log('📥 Response Status:', response.status);
-        
-        if (!response.ok) {
-            console.error('❌ API Error:', response.status, response.statusText);
-            return [];
-        }
-        
-        const data = await response.json();
-console.log('🎯 API Response:', data);
-console.log('📦 Results:', data.results);
-console.log('🔢 Anzahl Spieler:', data.results ? data.results.length : 0);
-
-        
-        if (!data.results || data.results.length === 0) {
-            console.warn('⚠️ Keine Ergebnisse');
-            return [];
-        }
-        
-        const players = data.results
-            .filter(player => player.position)
-            .slice(0, 8)
-            .map(player => ({
-                id: player.id,
-                name: player.name,
-                position: mapTransfermarktPosition(player.position),
-                club: player.club?.name || 'Unbekannt',
-                age: player.age || '?',
-                nationality: player.nationalities?.[0] || 'Unbekannt',
-                transfermarktUrl: `https://www.transfermarkt.com/player/profil/spieler/${player.id}`
-            }));
-            
-        console.log('✅ Spieler verarbeitet:', players);
-        return players;
-            
-    } catch (error) {
-        console.error('💥 Fetch Error:', error);
-        return [];
+    const url = `${TRANSFERMARKT_API}/players/search/${query}`;
+    console.log('📡 API URL:', url);
+    
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    
+    const data = await response.json();
+    
+    console.log('📦 API Response:', data);
+    console.log('🔢 Anzahl Spieler:', data.results ? data.results.length : 0);
+    
+    if (!data.results || data.results.length === 0) {
+      console.warn('⚠️ Keine Ergebnisse');
+      return [];
     }
+    
+    const players = data.results
+      .filter(player => player.position) // Nur Spieler mit Position
+      .slice(0, 8) // Max 8 Ergebnisse
+      .map(player => ({
+        id: player.id,
+        name: player.name,
+        position: mapTransfermarktPosition(player.position),
+        club: player.club?.name || 'Unbekannt',
+        age: player.age || '?',
+        nationality: player.nationalities?.[0] || 'Unbekannt',
+        transfermarktUrl: `https://www.transfermarkt.com/player/profil/spieler/${player.id}`
+      }));
+    
+    console.log('✅ Spieler verarbeitet:', players);
+    return players;
+    
+  } catch (error) {
+    console.error('❌ Fetch Error:', error);
+    return [];
+  }
 }
+
 
 // ============================================================
 // SPIELER AUS AUTOCOMPLETE AUSWÄHLEN
