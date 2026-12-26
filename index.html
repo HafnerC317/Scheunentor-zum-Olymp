@@ -2224,69 +2224,116 @@ async function fetchTransfermarktPlayer(playerId) {
     try {
         console.log('🔍 Lade Spielerprofil:', playerId);
         
-        const url = `${TRANSFERMARKT_API}/players/${playerId}/profile`;
-        console.log('📡 Profile URL:', url);
+        // 1️⃣ PROFILE LADEN
+        const profileUrl = `${TRANSFERMARKT_API}/players/${playerId}/profile`;
+        console.log('📡 Profile URL:', profileUrl);
         
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const profileResponse = await fetch(profileUrl);
+        if (!profileResponse.ok) throw new Error(`HTTP ${profileResponse.status}`);
         
-        const data = await response.json();
-        console.log('📦 Player Profile:', data);
+        const profileData = await profileResponse.json();
+        console.log('📦 Player Profile:', profileData);
         
         // Bild setzen
-        const imageUrl = data.playerProfile?.imageURL || data.imageURL || '';
+        const imageUrl = profileData.imageUrl || profileData.imageURL || '';
+        console.log('🖼️ Image URL:', imageUrl);
+        
         if (imageUrl) {
             document.getElementById('playerImage').value = imageUrl;
-            showPlayerPreview(); // Vorschau aktualisieren
+            showPlayerPreview();
         }
         
         // Position setzen
-        const position = data.playerProfile?.position || data.position || '';
-        if (position) {
-            const mappedPosition = mapTransfermarktPosition(position);
+        const positionData = profileData.position?.main || profileData.position?.group || '';
+        console.log('📍 Position (raw):', positionData);
+        
+        if (positionData) {
+            const mappedPosition = mapTransfermarktPosition(positionData);
+            console.log('📍 Position (mapped):', mappedPosition);
             document.getElementById('playerPosition').value = mappedPosition;
         }
         
-        // Achievements filtern
-        const majorKeywords = ['winner', 'champion', 'ballon', 'best', 'golden boot'];
-        const excludeKeywords = ['participant', 'runner-up', 'finalist'];
-        
-        const filteredAchievements = (data.achievements || [])
-            .filter(ach => {
-                const title = (ach.title || '').toLowerCase();
-                return majorKeywords.some(kw => title.includes(kw)) && 
-                       !excludeKeywords.some(ex => title.includes(ex));
-            })
-            .slice(0, 10);
-        
-        console.log('🏆 Erfolge gefunden:', filteredAchievements.length);
-        
-        // Achievements anzeigen
-        const achievementsHtml = filteredAchievements.map(ach => {
-            const icon = getAchievementIcon(ach.title);
-            const count = ach.count > 1 ? ` ${ach.count}x` : '';
-            return `<div class="achievement-item">${icon}${count} ${ach.title}</div>`;
-        }).join('');
-        
-        // Prüfe ob honorsDisplay existiert (für Peer Review Tab)
-        const honorsDisplay = document.getElementById('honorsDisplay');
-        if (honorsDisplay) {
-            honorsDisplay.innerHTML = achievementsHtml || '<p>Keine großen Erfolge gefunden</p>';
-            const honorsContainer = document.getElementById('honorsContainer');
-            if (honorsContainer) {
-                honorsContainer.style.display = achievementsHtml ? 'block' : 'none';
+        // 2️⃣ ACHIEVEMENTS LADEN
+        try {
+            const achievementsUrl = `${TRANSFERMARKT_API}/players/${playerId}/achievements`;
+            console.log('📡 Achievements URL:', achievementsUrl);
+            
+            const achResponse = await fetch(achievementsUrl);
+            if (achResponse.ok) {
+                const achData = await achResponse.json();
+                console.log('🏆 Achievements Data:', achData);
+                
+                const achievements = achData.achievements || achData || [];
+                
+                if (achievements.length > 0) {
+                    const majorKeywords = ['winner', 'champion', 'ballon', 'best', 'golden boot', 'cup', 'league', 'title'];
+                    const excludeKeywords = ['participant', 'runner-up', 'finalist', 'nomination'];
+                    
+                    const filteredAchievements = achievements
+                        .filter(ach => {
+                            const title = (ach.title || ach.competition || '').toLowerCase();
+                            return majorKeywords.some(kw => title.includes(kw)) && 
+                                   !excludeKeywords.some(ex => title.includes(ex));
+                        })
+                        .slice(0, 10);
+                    
+                    console.log('🏆 Gefilterte Erfolge:', filteredAchievements.length);
+                    
+                    if (filteredAchievements.length > 0) {
+                        const achievementsHtml = filteredAchievements.map(ach => {
+                            const title = ach.title || ach.competition || 'Titel';
+                            const icon = getAchievementIcon(title);
+                            const count = ach.count > 1 ? ` ${ach.count}x` : '';
+                            const season = ach.season ? ` (${ach.season})` : '';
+                            return `<div class="achievement-item">${icon}${count} ${title}${season}</div>`;
+                        }).join('');
+                        
+                        // Prüfe ob honorsDisplay existiert (für Peer Review Tab)
+                        const honorsDisplay = document.getElementById('honorsDisplay');
+                        if (honorsDisplay) {
+                            honorsDisplay.innerHTML = achievementsHtml;
+                            const honorsContainer = document.getElementById('honorsContainer');
+                            if (honorsContainer) {
+                                honorsContainer.style.display = 'block';
+                            }
+                        }
+                        
+                        // Prüfe ob playerAchievements existiert (für Spieler hinzufügen Tab)
+                        const playerAchievements = document.getElementById('playerAchievements');
+                        if (playerAchievements) {
+                            playerAchievements.innerHTML = achievementsHtml;
+                        }
+                    }
+                }
+            } else {
+                console.warn('⚠️ Achievements nicht verfügbar (HTTP', achResponse.status + ')');
             }
+        } catch (achError) {
+            console.warn('⚠️ Achievements konnten nicht geladen werden:', achError.message);
         }
         
-        // Prüfe ob playerAchievements existiert (für Spieler hinzufügen Tab)
-        const playerAchievements = document.getElementById('playerAchievements');
-        if (playerAchievements) {
-            playerAchievements.innerHTML = achievementsHtml || '<p>Keine großen Erfolge gefunden</p>';
+        // 3️⃣ STATS LADEN (optional - für zukünftige Features)
+        try {
+            const statsUrl = `${TRANSFERMARKT_API}/players/${playerId}/stats`;
+            console.log('📡 Stats URL:', statsUrl);
+            
+            const statsResponse = await fetch(statsUrl);
+            if (statsResponse.ok) {
+                const statsData = await statsResponse.json();
+                console.log('📊 Player Stats:', statsData);
+                
+                // TODO: Stats können später genutzt werden für erweiterte Spielerinformationen
+                // z.B. Tore, Assists, Spiele, etc.
+            } else {
+                console.warn('⚠️ Stats nicht verfügbar (HTTP', statsResponse.status + ')');
+            }
+        } catch (statsError) {
+            console.warn('⚠️ Stats konnten nicht geladen werden:', statsError.message);
         }
         
         // Transfermarkt-Link speichern
-        const transfermarktId = data.playerProfile?.id || data.id || playerId;
-        const transfermarktUrl = `https://www.transfermarkt.com/player/profil/spieler/${transfermarktId}`;
+        const transfermarktUrl = profileData.url || `https://www.transfermarkt.com/player/profil/spieler/${playerId}`;
+        console.log('🔗 Transfermarkt URL:', transfermarktUrl);
         
         let hiddenLinkField = document.getElementById('playerTransfermarktLink');
         if (!hiddenLinkField) {
@@ -2307,6 +2354,7 @@ async function fetchTransfermarktPlayer(playerId) {
         alert('Spieler konnte nicht geladen werden: ' + error.message);
     }
 }
+
 
 // Event Listener für Spielername-Input
 window.addEventListener('DOMContentLoaded', function() {
