@@ -2995,10 +2995,10 @@ function displayHonors(honors) {
             });
         });
 
-        document.getElementById('playerName').addEventListener('input', function(e) {
-            clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(() => searchWikipedia(e.target.value), 400);
-        });
+       document.getElementById('playerName').addEventListener('input', function(e) {
+    handlePlayerSearch(e.target.value);
+});
+
 
         document.getElementById('playerPosition').addEventListener('change', renderAltPositions);
 
