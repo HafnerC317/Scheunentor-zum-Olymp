@@ -1959,27 +1959,17 @@
         let currentSharedPlayer = null;
 
 // ==================== LOGIN SYSTEM ====================
+// ==================== LOGIN SYSTEM ====================
 function login(username) {
     currentUser = username;
     localStorage.setItem('lastUser', username);
-    
-    // UI umschalten
-    document.getElementById('loginScreen').classList.remove('hidden');
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('mainApp').style.display = 'block';
-    
-    // Theme setzen
-    if (username === 'cilian') {
-        document.body.style.setProperty('--theme-color', '#1E90FF'); // Blau
-    } else if (username === 'jan') {
-        document.body.style.setProperty('--theme-color', '#32CD32'); // Grün
-    }
-    
-    // Daten laden
     loadUserData();
-    checkForSharedPlayers();
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('mainApp').style.display = 'block';
     updateUserInfo();
+    checkForSharedPlayers();
 }
+
 
 function logout() {
     if (confirm('Möchtest du dich wirklich abmelden?')) {
@@ -3485,7 +3475,7 @@ function updateAltPositionsDisplay() {
             sharePlayer();
         });
 
-                document.getElementById('resetAllBtn').addEventListener('click', function() {
+                        document.getElementById('resetAllBtn').addEventListener('click', function() {
             const confirmText = prompt('⚠️ WARNUNG: Dies löscht ALLE Daten unwiderruflich!\n\nTippe "LÖSCHEN" ein, um fortzufahren:');
             
             if (confirmText === 'LÖSCHEN') {
@@ -3502,10 +3492,9 @@ function updateAltPositionsDisplay() {
             }
 
             renderAltPositions();
-        });
-    });  // ← DIESE ZEILE MUSS DA SEIN!
+        });  // ← NUR EINE KLAMMER!
 
-</script>
+    </script>
 </body>
 </html>
 
