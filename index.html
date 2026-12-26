@@ -3264,7 +3264,7 @@ function updateAltPositionsDisplay() {
             alert('✅ Aufstellung geleert!');
         }
 
-        // ==================== DER OLYMP ====================
+               // ==================== DER OLYMP ====================
         function renderOlymp() {
             renderRankingView();
             renderPositionView();
@@ -3325,42 +3325,41 @@ function updateAltPositionsDisplay() {
         }
 
         function createPlayerListItem(player) {
-    const tierColors = {
-        elite: '#8B5CF6',
-        gold: '#D4AF37',
-        silver: '#C0C0C0',
-        bronze: '#CD7F32',
-        champions: '#003B7A'
-    };
+            const tierColors = {
+                elite: '#8B5CF6',
+                gold: '#D4AF37',
+                silver: '#C0C0C0',
+                bronze: '#CD7F32',
+                champions: '#003B7A'
+            };
 
-    let tier = 'champions';
-    if (player.rating >= 95) tier = 'elite';
-    else if (player.rating >= 90) tier = 'gold';
-    else if (player.rating >= 85) tier = 'silver';
-    else if (player.rating >= 80) tier = 'bronze';
+            let tier = 'champions';
+            if (player.rating >= 95) tier = 'elite';
+            else if (player.rating >= 90) tier = 'gold';
+            else if (player.rating >= 85) tier = 'silver';
+            else if (player.rating >= 80) tier = 'bronze';
 
-    const altPosText = player.altPositions && player.altPositions.length > 0 
-        ? `Alt: ${player.altPositions.join(', ')}` 
-        : '';
+            const altPosText = player.altPositions && player.altPositions.length > 0 
+                ? `Alt: ${player.altPositions.join(', ')}` 
+                : '';
 
-    return `
-        <div class="player-list-item">
-            <img src="${player.image}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80x80/D4AF37/0a0a0a?text=?'">
-            <div class="player-list-info">
-                <div class="player-list-name" onclick="showPlayerDetails(${player.id})">${player.name}</div>
-                <div class="player-list-position">${player.position}</div>
-                ${altPosText ? `<div class="player-list-altpos">${altPosText}</div>` : ''}
-                ${player.transfermarktUrl ? `<a href="${player.transfermarktUrl}" target="_blank" style="color: #D4AF37; font-size: 0.85em; text-decoration: underline; margin-top: 5px; display: block;">📊 Transfermarkt-Profil</a>` : ''}
-            </div>
-            <div class="player-list-rating" style="color: ${tierColors[tier]}">${player.rating}</div>
-            <div class="player-list-actions">
-                <button class="btn-edit" onclick="editPlayer(${player.id})">✏️ Bearbeiten</button>
-                <button class="btn-delete" onclick="deletePlayer(${player.id})">🗑️ Löschen</button>
-            </div>
-        </div>
-    `;
-}
-
+            return `
+                <div class="player-list-item">
+                    <img src="${player.image}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80x80/D4AF37/0a0a0a?text=?'">
+                    <div class="player-list-info">
+                        <div class="player-list-name" onclick="showPlayerDetails(${player.id})">${player.name}</div>
+                        <div class="player-list-position">${player.position}</div>
+                        ${altPosText ? `<div class="player-list-altpos">${altPosText}</div>` : ''}
+                        ${player.transfermarktUrl ? `<a href="${player.transfermarktUrl}" target="_blank" style="color: #D4AF37; font-size: 0.85em; text-decoration: underline; margin-top: 5px; display: block;">📊 Transfermarkt-Profil</a>` : ''}
+                    </div>
+                    <div class="player-list-rating" style="color: ${tierColors[tier]}">${player.rating}</div>
+                    <div class="player-list-actions">
+                        <button class="btn-edit" onclick="editPlayer(${player.id})">✏️ Bearbeiten</button>
+                        <button class="btn-delete" onclick="deletePlayer(${player.id})">🗑️ Löschen</button>
+                    </div>
+                </div>
+            `;
+        }
 
         function showPlayerDetails(playerId) {
             const player = players.find(p => p.id === playerId);
@@ -3418,11 +3417,7 @@ function updateAltPositionsDisplay() {
             });
         });
 
-
-
-
         document.getElementById('playerPosition').addEventListener('change', renderAltPositions);
-
 
         document.getElementById('benchToggle').addEventListener('click', function() {
             const slots = document.getElementById('benchSlots');
@@ -3455,26 +3450,25 @@ function updateAltPositionsDisplay() {
             sharePlayer();
         });
 
-                       // LETZTER EVENT-LISTENER
-document.getElementById('btnGlobalReset').addEventListener('click', function() {
-    const confirmText = prompt('⚠️ ACHTUNG! Dies löscht ALLE Daten beider Spieler!\n\nTippe "LÖSCHEN" ein, um fortzufahren:');
-    if (confirmText === 'LÖSCHEN') {
-        localStorage.clear();
-        alert('✅ Alle Daten wurden gelöscht!');
-        location.reload();
-    }
-});  // ← KLAMMER 1
+        document.getElementById('btnGlobalReset').addEventListener('click', function() {
+            const confirmText = prompt('⚠️ ACHTUNG! Dies löscht ALLE Daten beider Spieler!\n\nTippe "LÖSCHEN" ein, um fortzufahren:');
+            if (confirmText === 'LÖSCHEN') {
+                localStorage.clear();
+                alert('✅ Alle Daten wurden gelöscht!');
+                location.reload();
+            }
+        });
 
-// ==================== AUTO-LOGIN ====================
-window.addEventListener('load', function() {
-    const lastUser = localStorage.getItem('lastUser');
-    if (lastUser) {
-        login(lastUser);
-    }
+        // ==================== AUTO-LOGIN ====================
+        window.addEventListener('load', function() {
+            const lastUser = localStorage.getItem('lastUser');
+            if (lastUser) {
+                login(lastUser);
+            }
 
-    renderAltPositions();
-});  // ← KLAMMER 2
+            renderAltPositions();
+        });
 
-</script>
+    </script>
 </body>
 </html>
