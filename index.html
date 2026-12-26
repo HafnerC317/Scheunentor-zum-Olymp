@@ -2176,9 +2176,6 @@ async function fetchTransfermarktPlayer(playerId) {
         
         // Bild setzen
         document.getElementById('playerImage').value = data.playerProfile?.imageURL || '';
-        document.getElementById('playerImagePreview').innerHTML = data.playerProfile?.imageURL 
-            ? `<img src="${data.playerProfile.imageURL}" alt="Spielerbild">`
-            : '';
         
         // Position setzen
         const mappedPosition = mapTransfermarktPosition(data.playerProfile?.position);
@@ -2205,29 +2202,23 @@ async function fetchTransfermarktPlayer(playerId) {
         
         document.getElementById('playerAchievements').innerHTML = achievementsHtml || '<p>Keine großen Erfolge gefunden</p>';
         
-        // 🆕 TRANSFERMARKT-LINK ANZEIGEN
-        const transfermarktUrl = data.playerProfile?.id ? `https://www.transfermarkt.com/-/profil/spieler/${data.playerProfile.id}` : '';
-        const linkHtml = transfermarktUrl 
-            ? `<div style="margin-top: 10px; text-align: center;">
-                 <a href="${transfermarktUrl}" target="_blank" style="color: #D4AF37; text-decoration: underline; font-size: 0.9em;">
-                   📊 Transfermarkt-Profil öffnen
-                 </a>
-               </div>`
+        // 🆕 TRANSFERMARKT-LINK SPEICHERN UND ANZEIGEN
+        const transfermarktUrl = data.playerProfile?.id 
+            ? `https://www.transfermarkt.com/-/profil/spieler/${data.playerProfile.id}` 
             : '';
-        document.getElementById('playerImagePreview').innerHTML += linkHtml;
         
-        // Autocomplete schließen
-        document.getElementById('autocompleteDropdown').classList.remove('active');
-        
-        // 🆕 LINK IM HIDDEN FIELD SPEICHERN
+        // Hidden Field für Link erstellen/updaten
         let hiddenLinkField = document.getElementById('playerTransfermarktLink');
         if (!hiddenLinkField) {
             hiddenLinkField = document.createElement('input');
             hiddenLinkField.type = 'hidden';
             hiddenLinkField.id = 'playerTransfermarktLink';
-            document.getElementById('addPlayerForm').appendChild(hiddenLinkField);
+            document.getElementById('playerForm').appendChild(hiddenLinkField);
         }
         hiddenLinkField.value = transfermarktUrl;
+        
+        // Autocomplete schließen
+        document.getElementById('autocompleteDropdown').classList.remove('active');
         
     } catch (error) {
         console.error('Fehler beim Laden des Spielers:', error);
@@ -2398,20 +2389,22 @@ function displayHonors(honors) {
         }
         // ==================== SPIELER-SHARING ====================
         function sharePlayer() {
-            const form = document.getElementById('playerForm');
-            const playerData = {
-                id: Date.now(),
-                name: document.getElementById('playerName').value,
-                image: document.getElementById('playerImage').value,
-                position: document.getElementById('playerPosition').value,
-                altPositions: [...selectedAltPositions],
-                wikiLink: document.getElementById('playerWikiLink').value,
-                honors: extractHonorsFromDisplay(),
-                creator: currentUser,
-                recipient: currentUser === 'cilian' ? 'jan' : 'cilian',
-                rated: false,
-                creatorRating: parseInt(document.getElementById('playerRating').value)
-            };
+    const form = document.getElementById('playerForm');
+    const playerData = {
+        id: Date.now(),
+        name: document.getElementById('playerName').value,
+        image: document.getElementById('playerImage').value,
+        position: document.getElementById('playerPosition').value,
+        altPositions: [...selectedAltPositions],
+        wikiLink: document.getElementById('playerWikiLink').value,
+        transfermarktUrl: document.getElementById('playerTransfermarktLink')?.value || '', // 🆕 DIESE ZEILE!
+        honors: extractHonorsFromDisplay(),
+        creator: currentUser,
+        recipient: currentUser === 'cilian' ? 'jan' : 'cilian',
+        rated: false,
+        creatorRating: parseInt(document.getElementById('playerRating').value)
+    };
+
 
             sharedPlayers.push(playerData);
             localStorage.setItem('sharedPlayers', JSON.stringify(sharedPlayers));
@@ -2459,7 +2452,9 @@ function displayHonors(honors) {
                 <img src="${playerData.image}" class="rating-player-image" onerror="this.src='https://via.placeholder.com/180x180/D4AF37/0a0a0a?text=?'">
                 <div class="rating-player-name">${playerData.name}</div>
                 <div class="rating-player-position">${playerData.position}</div>
+                ${playerData.transfermarktUrl ? `<a href="${playerData.transfermarktUrl}" target="_blank" style="color: #D4AF37; font-size: 0.9em; text-decoration: underline; margin-top: 10px; display: block;">📊 Transfermarkt-Profil ansehen</a>` : ''}
             `;
+
 
             if (playerData.honors && playerData.honors.length > 0) {
                 document.getElementById('ratingHonorsContainer').style.display = 'block';
@@ -2536,18 +2531,20 @@ function displayHonors(honors) {
 
         // ==================== FORMULAR ====================
         document.getElementById('playerForm').addEventListener('submit', function(e) {
-            e.preventDefault();
+    e.preventDefault();
 
-            const playerData = {
-                id: currentEditPlayer?.id || Date.now(),
-                name: document.getElementById('playerName').value,
-                image: document.getElementById('playerImage').value,
-                position: document.getElementById('playerPosition').value,
-                altPositions: [...selectedAltPositions],
-                rating: parseInt(document.getElementById('playerRating').value),
-                wikiLink: document.getElementById('playerWikiLink').value,
-                honors: extractHonorsFromDisplay()
-            };
+    const playerData = {
+        id: currentEditPlayer?.id || Date.now(),
+        name: document.getElementById('playerName').value,
+        image: document.getElementById('playerImage').value,
+        position: document.getElementById('playerPosition').value,
+        altPositions: [...selectedAltPositions],
+        rating: parseInt(document.getElementById('playerRating').value),
+        wikiLink: document.getElementById('playerWikiLink').value,
+        transfermarktUrl: document.getElementById('playerTransfermarktLink')?.value || '', // 🆕 DIESE ZEILE!
+        honors: extractHonorsFromDisplay()
+    };
+
 
             if (currentEditPlayer) {
                 const index = players.findIndex(p => p.id === currentEditPlayer.id);
@@ -2918,40 +2915,42 @@ function displayHonors(honors) {
         }
 
         function createPlayerListItem(player) {
-            const tierColors = {
-                elite: '#8B5CF6',
-                gold: '#D4AF37',
-                silver: '#C0C0C0',
-                bronze: '#CD7F32',
-                champions: '#003B7A'
-            };
+    const tierColors = {
+        elite: '#8B5CF6',
+        gold: '#D4AF37',
+        silver: '#C0C0C0',
+        bronze: '#CD7F32',
+        champions: '#003B7A'
+    };
 
-            let tier = 'champions';
-            if (player.rating >= 95) tier = 'elite';
-            else if (player.rating >= 90) tier = 'gold';
-            else if (player.rating >= 85) tier = 'silver';
-            else if (player.rating >= 80) tier = 'bronze';
+    let tier = 'champions';
+    if (player.rating >= 95) tier = 'elite';
+    else if (player.rating >= 90) tier = 'gold';
+    else if (player.rating >= 85) tier = 'silver';
+    else if (player.rating >= 80) tier = 'bronze';
 
-            const altPosText = player.altPositions && player.altPositions.length > 0 
-                ? `Alt: ${player.altPositions.join(', ')}` 
-                : '';
+    const altPosText = player.altPositions && player.altPositions.length > 0 
+        ? `Alt: ${player.altPositions.join(', ')}` 
+        : '';
 
-            return `
-                <div class="player-list-item">
-                    <img src="${player.image}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80x80/D4AF37/0a0a0a?text=?'">
-                    <div class="player-list-info">
-                        <div class="player-list-name" onclick="showPlayerDetails(${player.id})">${player.name}</div>
-                        <div class="player-list-position">${player.position}</div>
-                        ${altPosText ? `<div class="player-list-altpos">${altPosText}</div>` : ''}
-                    </div>
-                    <div class="player-list-rating" style="color: ${tierColors[tier]}">${player.rating}</div>
-                    <div class="player-list-actions">
-                        <button class="btn-edit" onclick="editPlayer(${player.id})">✏️ Bearbeiten</button>
-                        <button class="btn-delete" onclick="deletePlayer(${player.id})">🗑️ Löschen</button>
-                    </div>
-                </div>
-            `;
-        }
+    return `
+        <div class="player-list-item">
+            <img src="${player.image}" class="player-list-image" onerror="this.src='https://via.placeholder.com/80x80/D4AF37/0a0a0a?text=?'">
+            <div class="player-list-info">
+                <div class="player-list-name" onclick="showPlayerDetails(${player.id})">${player.name}</div>
+                <div class="player-list-position">${player.position}</div>
+                ${altPosText ? `<div class="player-list-altpos">${altPosText}</div>` : ''}
+                ${player.transfermarktUrl ? `<a href="${player.transfermarktUrl}" target="_blank" style="color: #D4AF37; font-size: 0.85em; text-decoration: underline; margin-top: 5px; display: block;">📊 Transfermarkt-Profil</a>` : ''}
+            </div>
+            <div class="player-list-rating" style="color: ${tierColors[tier]}">${player.rating}</div>
+            <div class="player-list-actions">
+                <button class="btn-edit" onclick="editPlayer(${player.id})">✏️ Bearbeiten</button>
+                <button class="btn-delete" onclick="deletePlayer(${player.id})">🗑️ Löschen</button>
+            </div>
+        </div>
+    `;
+}
+
 
         function showPlayerDetails(playerId) {
             const player = players.find(p => p.id === playerId);
