@@ -1944,7 +1944,7 @@
 
     <script>
         // ==================== GLOBALE VARIABLEN ====================
-        let players = [];
+               let players = [];
         let currentUser = null;
         let currentSquad = Array(11).fill(null);
         let currentBench = Array(7).fill(null);
@@ -1957,6 +1957,28 @@
         let searchTimeout = null;
         let sharedPlayers = [];
         let currentSharedPlayer = null;
+
+        // Login-Funktion
+        function login(username) {
+            currentUser = username;
+            localStorage.setItem('lastUser', username);
+            
+            // UI umschalten
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            
+            // Theme setzen
+            if (username === 'cilian') {
+                document.body.style.setProperty('--theme-color', '#1E90FF'); // Blau
+            } else if (username === 'jan') {
+                document.body.style.setProperty('--theme-color', '#32CD32'); // Grün
+            }
+            
+            // Daten laden
+            loadUserData();
+            checkForSharedPlayers();
+            updateUserInfo();
+        }
 
         const positionGroups = {
             goalkeeper: ['TW'],
@@ -2874,7 +2896,7 @@ function updateAltPositionsDisplay() {
 
             const averageRating = Math.ceil((currentSharedPlayer.creatorRating + recipientRating) / 2);
 
-            cconst finalPlayer = {
+            const finalPlayer = {
                 id: currentSharedPlayer.id,
                 name: currentSharedPlayer.name,
                 image: currentSharedPlayer.image,
