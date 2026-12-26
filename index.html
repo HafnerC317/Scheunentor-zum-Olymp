@@ -2191,12 +2191,6 @@ const REQUEST_DELAY = 1000; // 1 Sekunde zwischen Requests
 async function searchTransfermarkt(query) {
     const resultsDiv = document.getElementById('transfermarktResults');
     
-    // 1. Schutz vor Absturz, falls das HTML-Element fehlt
-    if (!resultsDiv) {
-        console.error("HTML-Element mit der ID 'transfermarktResults' wurde nicht gefunden!");
-        return;
-    }
-    
     if (!query || query.length < 2) {
         resultsDiv.style.display = 'none';
         return;
@@ -2207,6 +2201,7 @@ async function searchTransfermarkt(query) {
     const timeSinceLastRequest = now - lastRequestTime;
     
     if (timeSinceLastRequest < REQUEST_DELAY) {
+        // Zu früh! Warte noch...
         setTimeout(() => searchTransfermarkt(query), REQUEST_DELAY - timeSinceLastRequest);
         return;
     }
@@ -2230,21 +2225,19 @@ async function searchTransfermarkt(query) {
 
         const data = await response.json();
 
-        // 2. KORREKTUR: Die API liefert "data.results", nicht "data.players"
-        if (!data.results || data.results.length === 0) {
+        if (!data.players || data.players.length === 0) {
             resultsDiv.innerHTML = '<div style="padding:10px; color:#888;">Keine Spieler gefunden</div>';
             return;
         }
 
-        const players = data.results.slice(0, 8).map(p => ({
+        const players = data.players.slice(0, 8).map(p => ({
             id: p.id,
             name: p.name,
             position: mapTransfermarktPosition(p.position),
             club: p.club?.name || 'Unbekannt',
             age: p.age || '?',
             nationality: Array.isArray(p.nationalities) ? p.nationalities.map(n => n.name).join(', ') : 'Unbekannt',
-            // 3. KORREKTUR: Korrekter Pfad für Transfermarkt-Spielerprofile
-            transfermarktUrl: `https://transfermarkt.com{p.id}`
+            transfermarktUrl: `https://www.transfermarkt.com${p.id}`
         }));
 
         displayTransfermarktResults(players);
@@ -2254,6 +2247,7 @@ async function searchTransfermarkt(query) {
         resultsDiv.innerHTML = '<div style="padding:10px; color:#ff6b6b;">❌ API-Fehler. Bitte später versuchen.</div>';
     }
 }
+
 
 
 
