@@ -2143,8 +2143,56 @@ function getAchievementIcon(title) {
     return '🏅';
 }
 
+async function searchTransfermarkt(query) {
+    if (!query || query.length < 2) return [];
+    
+    console.log('🔍 Suche nach:', query);
+    
+    try {
+        const url = `${TRANSFERMARKT_API}/players/search/${encodeURIComponent(query)}`;
+        console.log('📡 API URL:', url);
+        
+        const response = await fetch(url);
+        console.log('📥 Response Status:', response.status);
+        
+        if (!response.ok) {
+            console.error('❌ API Error:', response.status, response.statusText);
+            return [];
+        }
+        
+        const data = await response.json();
+        console.log('📦 API Response:', data);
+        
+        if (!data.results || data.results.length === 0) {
+            console.warn('⚠️ Keine Ergebnisse');
+            return [];
+        }
+        
+        const players = data.results
+            .filter(player => player.position)
+            .slice(0, 8)
+            .map(player => ({
+                id: player.id,
+                name: player.name,
+                position: mapTransfermarktPosition(player.position),
+                club: player.club?.name || 'Unbekannt',
+                age: player.age || '?',
+                nationality: player.nationalities?.[0] || 'Unbekannt',
+                transfermarktUrl: `https://www.transfermarkt.com/player/profil/spieler/${player.id}`
+            }));
+            
+        console.log('✅ Spieler verarbeitet:', players);
+        return players;
+            
+    } catch (error) {
+        console.error('💥 Fetch Error:', error);
+        return [];
+    }
+}
+
+
 // Transfermarkt Player Search
-        // ============================================================
+// ============================================================
 // SPIELER AUS AUTOCOMPLETE AUSWÄHLEN
 // ============================================================
 
