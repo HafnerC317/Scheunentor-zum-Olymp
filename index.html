@@ -2169,55 +2169,69 @@ async function searchTransfermarkt(query) {
 // Spieler-Details von Transfermarkt abrufen
 async function fetchTransfermarktPlayer(playerId) {
     try {
-        // Profile abrufen
-        const profileResponse = await fetch(`${TRANSFERMARKT_API}/players/${playerId}/profile`);
-        if (!profileResponse.ok) {
-            throw new Error('Profile fetch failed');
-        }
-        const profile = await profileResponse.json();
+        const response = await fetch(`https://transfermarkt-api.fly.dev/players/${playerId}/profile`);
+        if (!response.ok) throw new Error('Spieler nicht gefunden');
         
-        // Achievements abrufen
-        const achievementsResponse = await fetch(`${TRANSFERMARKT_API}/players/${playerId}/achievements`);
-        let achievements = [];
-        if (achievementsResponse.ok) {
-            const achievementsData = await achievementsResponse.json();
-            achievements = achievementsData.achievements || [];
-        }
+        const data = await response.json();
         
-        // Hauptposition bestimmen
-        const mainPosition = profile.position?.main || profile.position || 'Centre-Forward';
-        const mappedPosition = mapTransfermarktPosition(mainPosition);
+        // Bild setzen
+        document.getElementById('playerImage').value = data.playerProfile?.imageURL || '';
+        document.getElementById('playerImagePreview').innerHTML = data.playerProfile?.imageURL 
+            ? `<img src="${data.playerProfile.imageURL}" alt="Spielerbild">`
+            : '';
         
-        // Achievements formatieren (nur wichtige)
-        const formattedAchievements = achievements
+        // Position setzen
+        const mappedPosition = mapTransfermarktPosition(data.playerProfile?.position);
+        document.getElementById('playerPosition').value = mappedPosition;
+        
+        // Achievements filtern
+        const majorKeywords = ['winner', 'champion', 'ballon', 'best', 'golden boot'];
+        const excludeKeywords = ['participant', 'runner-up', 'finalist'];
+        
+        const filteredAchievements = (data.achievements || [])
             .filter(ach => {
                 const title = ach.title.toLowerCase();
-                return (
-                    title.includes('winner') ||
-                    title.includes('champion') ||
-                    title.includes('ballon') ||
-                    title.includes('best') ||
-                    title.includes('golden boot')
-                ) && !title.includes('participant') && !title.includes('runner-up');
+                return majorKeywords.some(kw => title.includes(kw)) && 
+                       !excludeKeywords.some(ex => title.includes(ex));
             })
-            .slice(0, 10) // Max 10 wichtige Erfolge
-            .map(ach => ({
-                name: ach.title,
-                count: ach.count,
-                icon: getAchievementIcon(ach.title)
-            }));
+            .slice(0, 10);
         
-        return {
-            name: profile.name,
-            imageUrl: profile.imageUrl,
-            position: mappedPosition,
-            club: profile.club?.name || 'Unbekannt',
-            achievements: formattedAchievements
-        };
+        // Achievements anzeigen
+        const achievementsHtml = filteredAchievements.map(ach => {
+            const icon = getAchievementIcon(ach.title);
+            const count = ach.count > 1 ? ` ${ach.count}x` : '';
+            return `<div class="achievement-item">${icon}${count} ${ach.title}</div>`;
+        }).join('');
+        
+        document.getElementById('playerAchievements').innerHTML = achievementsHtml || '<p>Keine großen Erfolge gefunden</p>';
+        
+        // 🆕 TRANSFERMARKT-LINK ANZEIGEN
+        const transfermarktUrl = data.playerProfile?.id ? `https://www.transfermarkt.com/-/profil/spieler/${data.playerProfile.id}` : '';
+        const linkHtml = transfermarktUrl 
+            ? `<div style="margin-top: 10px; text-align: center;">
+                 <a href="${transfermarktUrl}" target="_blank" style="color: #D4AF37; text-decoration: underline; font-size: 0.9em;">
+                   📊 Transfermarkt-Profil öffnen
+                 </a>
+               </div>`
+            : '';
+        document.getElementById('playerImagePreview').innerHTML += linkHtml;
+        
+        // Autocomplete schließen
+        document.getElementById('autocompleteDropdown').classList.remove('active');
+        
+        // 🆕 LINK IM HIDDEN FIELD SPEICHERN
+        let hiddenLinkField = document.getElementById('playerTransfermarktLink');
+        if (!hiddenLinkField) {
+            hiddenLinkField = document.createElement('input');
+            hiddenLinkField.type = 'hidden';
+            hiddenLinkField.id = 'playerTransfermarktLink';
+            document.getElementById('addPlayerForm').appendChild(hiddenLinkField);
+        }
+        hiddenLinkField.value = transfermarktUrl;
         
     } catch (error) {
-        console.error('Transfermarkt Player Fetch Error:', error);
-        return null;
+        console.error('Fehler beim Laden des Spielers:', error);
+        alert('Spieler konnte nicht geladen werden.');
     }
 }
 
