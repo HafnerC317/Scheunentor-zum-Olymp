@@ -1958,29 +1958,41 @@
         let sharedPlayers = [];
         let currentSharedPlayer = null;
 
-        // Login-Funktion
-        function login(username) {
-            currentUser = username;
-            localStorage.setItem('lastUser', username);
-            
-            // UI umschalten
-            document.getElementById('loginScreen').style.display = 'none';
-            document.getElementById('appContainer').style.display = 'block';
-            
-            // Theme setzen
-            if (username === 'cilian') {
-                document.body.style.setProperty('--theme-color', '#1E90FF'); // Blau
-            } else if (username === 'jan') {
-                document.body.style.setProperty('--theme-color', '#32CD32'); // Grün
-            }
-            
-            // Daten laden
-            loadUserData();
-            checkForSharedPlayers();
-            updateUserInfo();
-        }
+// ==================== LOGIN SYSTEM ====================
+function login(username) {
+    currentUser = username;
+    localStorage.setItem('lastUser', username);
+    
+    // UI umschalten
+    document.getElementById('loginScreen').classList.remove('hidden');
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    
+    // Theme setzen
+    if (username === 'cilian') {
+        document.body.style.setProperty('--theme-color', '#1E90FF'); // Blau
+    } else if (username === 'jan') {
+        document.body.style.setProperty('--theme-color', '#32CD32'); // Grün
+    }
+    
+    // Daten laden
+    loadUserData();
+    checkForSharedPlayers();
+    updateUserInfo();
+}
 
-        const positionGroups = {
+function logout() {
+    if (confirm('Möchtest du dich wirklich abmelden?')) {
+        saveUserData();
+        currentUser = null;
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('loginScreen').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+    }
+}
+
+const positionGroups = {
+
             goalkeeper: ['TW'],
             defender: ['LV', 'IV', 'RV'],
             midfielder: ['ZDM', 'ZM', 'ZOM', 'LM', 'RM'],
