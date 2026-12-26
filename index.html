@@ -3485,7 +3485,7 @@ function updateAltPositionsDisplay() {
             sharePlayer();
         });
 
-        document.getElementById('resetAllBtn').addEventListener('click', function() {
+                document.getElementById('resetAllBtn').addEventListener('click', function() {
             const confirmText = prompt('⚠️ WARNUNG: Dies löscht ALLE Daten unwiderruflich!\n\nTippe "LÖSCHEN" ein, um fortzufahren:');
             
             if (confirmText === 'LÖSCHEN') {
@@ -3503,6 +3503,9 @@ function updateAltPositionsDisplay() {
 
             renderAltPositions();
         });
-    </script>
+    });  // ← DIESE ZEILE MUSS DA SEIN!
+
+</script>
 </body>
 </html>
+
