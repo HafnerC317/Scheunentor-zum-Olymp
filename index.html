@@ -3012,18 +3012,11 @@ function updateAltPositionsDisplay() {
             });
         });
 
-       document.getElementById('playerName').addEventListener('input', function(e) {
-    handlePlayerSearch(e.target.value);
-});
+
 
 
         document.getElementById('playerPosition').addEventListener('change', renderAltPositions);
 
-        document.getElementById('formationSelect').addEventListener('change', function() {
-            currentFormation = this.value;
-            renderSquad();
-            saveUserData();
-        });
 
         document.getElementById('benchToggle').addEventListener('click', function() {
             const slots = document.getElementById('benchSlots');
